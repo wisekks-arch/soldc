@@ -38,10 +38,10 @@
         <div class="upload-row">
           <div class="upload-info">
             <h2><i class="fa-solid fa-cloud-arrow-up text-primary"></i> 신한은행 퇴직연금 현황 업로드</h2>
-            <p>신한은행에서 다운로드한 퇴직연금 엑셀 파일(<code>.xls</code>, <code>.xlsx</code>)을 올리면 보유종목별 전망과 대안 종목이 즉시 재산정됩니다.</p>
+            <p>신한은행에서 다운로드한 <strong>원리금보장형 + 실적배당형</strong> 엑셀(<code>.xls</code>, <code>.xlsx</code>)을 함께 또는 따로 올려도 자동으로 합쳐서 보여줍니다.</p>
           </div>
           <div class="upload-actions">
-            <input type="file" id="excelFileInput" accept=".xls,.xlsx" hidden>
+            <input type="file" id="excelFileInput" accept=".xls,.xlsx" multiple hidden>
             <button type="button" class="btn-primary" id="btnSelectExcel">
               <i class="fa-solid fa-folder-open"></i> 엑셀 파일 선택
             </button>
@@ -52,7 +52,7 @@
         </div>
         <div class="dropzone" id="excelDropzone">
           <i class="fa-regular fa-file-excel"></i>
-          <span>여기에 신한은행 퇴직연금 엑셀 파일을 끌어다 놓으세요 (<code>report_*.xls</code> · <code>실적배당형상품별수익률_*.xls</code> 자동 인식)</span>
+          <span>원리금보장형·실적배당형 엑셀을 함께 또는 각각 끌어다 놓으세요 (자동 통합 병합)</span>
         </div>
 
         <!-- 업로드 히스토리 (시점 전환 타임라인) -->
@@ -172,6 +172,7 @@
               <button type="button" class="filter-chip" data-filter="profit">수익 종목</button>
               <button type="button" class="filter-chip" data-filter="loss">손실 종목</button>
               <button type="button" class="filter-chip" data-filter="safe">안전자산</button>
+              <button type="button" class="filter-chip" data-filter="principal">원리금보장</button>
             </div>
           </div>
 

@@ -425,6 +425,11 @@ body {
   color: var(--safe);
 }
 
+.asset-tag.guaranteed {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
 /* 전망 배지 */
 .outlook-badge {
   display: inline-flex;

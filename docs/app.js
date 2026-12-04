@@ -8,18 +8,20 @@
  * ============================================================================
  */
 
-// 기본 샘플 데이터 (report_20261204.xls 기준 10개 실보유 종목)
+// 기본 샘플 데이터 (2026.12.04 기준 원리금보장 2종 + 실적배당형 10종 통합)
 const DEFAULT_HOLDINGS = [
-  { name: "HANARO 원자력iSelect", principal: 7690945, currentVal: 9967800, buyDate: "2025.06.05", type: "risk" },
-  { name: "SOL 금융지주플러스고배당", principal: 1172238, currentVal: 1436760, buyDate: "2025.07.04", type: "risk" },
-  { name: "KODEX 삼성전자채권혼합", principal: 4519760, currentVal: 5140470, buyDate: "2026.01.02", type: "safe" },
-  { name: "TIGER 2차전지TOP10", principal: 1439305, currentVal: 1612520, buyDate: "2026.11.20", type: "risk" },
-  { name: "교보평생든든적격TDF2040증권자투자신탁[주식혼합-재간접형]종류C-RE(퇴직연금)", principal: 1137600, currentVal: 1135163, buyDate: "2026.01.07", type: "safe" },
-  { name: "IBK플레인바닐라EMP증권투자신탁[혼합-재간접형]종류C-RE(퇴직연금)", principal: 758400, currentVal: 748877, buyDate: "2026.01.07", type: "safe" },
-  { name: "SOL AI반도체TOP2플러스", principal: 5733746, currentVal: 5329300, buyDate: "2026.05.18", type: "risk" },
-  { name: "PLUS K방산", principal: 2419137, currentVal: 2134650, buyDate: "2025.05.28", type: "risk" },
-  { name: "SOL 조선TOP3플러스", principal: 4870925, currentVal: 3694985, buyDate: "2025.06.09", type: "risk" },
-  { name: "TIGER 현대차그룹플러스", principal: 8745375, currentVal: 6049600, buyDate: "2026.05.18", type: "risk" }
+  { name: "OK저축은행 퇴직연금정기예금 (DC)", principal: 1929522, currentVal: 1929752, buyDate: "2026.12.03", type: "safe", categoryType: "원리금보장" },
+  { name: "(시장금리 연동형)현금성 대기자산_2013", principal: 4042339, currentVal: 4043863, buyDate: "-", type: "safe", categoryType: "원리금보장" },
+  { name: "HANARO 원자력iSelect", principal: 7690945, currentVal: 9967800, buyDate: "2025.06.05", type: "risk", categoryType: "실적배당형" },
+  { name: "SOL 금융지주플러스고배당", principal: 1172238, currentVal: 1436760, buyDate: "2025.07.04", type: "risk", categoryType: "실적배당형" },
+  { name: "KODEX 삼성전자채권혼합", principal: 4519760, currentVal: 5140470, buyDate: "2026.01.02", type: "safe", categoryType: "실적배당형" },
+  { name: "TIGER 2차전지TOP10", principal: 1439305, currentVal: 1612520, buyDate: "2026.11.20", type: "risk", categoryType: "실적배당형" },
+  { name: "교보평생든든적격TDF2040증권자투자신탁[주식혼합-재간접형]종류C-RE(퇴직연금)", principal: 1137600, currentVal: 1135163, buyDate: "2026.01.07", type: "safe", categoryType: "실적배당형" },
+  { name: "IBK플레인바닐라EMP증권투자신탁[혼합-재간접형]종류C-RE(퇴직연금)", principal: 758400, currentVal: 748877, buyDate: "2026.01.07", type: "safe", categoryType: "실적배당형" },
+  { name: "SOL AI반도체TOP2플러스", principal: 5733746, currentVal: 5329300, buyDate: "2026.05.18", type: "risk", categoryType: "실적배당형" },
+  { name: "PLUS K방산", principal: 2419137, currentVal: 2134650, buyDate: "2025.05.28", type: "risk", categoryType: "실적배당형" },
+  { name: "SOL 조선TOP3플러스", principal: 4870925, currentVal: 3694985, buyDate: "2025.06.09", type: "risk", categoryType: "실적배당형" },
+  { name: "TIGER 현대차그룹플러스", principal: 8745375, currentVal: 6049600, buyDate: "2026.05.18", type: "risk", categoryType: "실적배당형" }
 ];
 
 // 2026.10.28 기준 리포트 샘플 데이터 (report_20261028.xls Page 3 상위 15종)
@@ -41,10 +43,10 @@ const HOLDINGS_20261028 = [
   { name: "다올저축은행 퇴직연금정기예금 (DC) 12월", principal: 758400, currentVal: 776975, buyDate: "2026.01.05", type: "safe" }
 ];
 
-const HISTORY_STORAGE_KEY = "shinhan_pension_history_v1";
+const HISTORY_STORAGE_KEY = "shinhan_pension_history_v2";
 
 const appState = {
-  fileName: "report_20261204.xls",
+  fileName: "신한은행 통합 (2026.12.04)",
   holdings: [],
   filter: "all",
   history: [],
@@ -66,8 +68,15 @@ function escapeHtml(str) {
 
 // 상품명 기반 위험자산/안전자산 자동 분류
 function classifyAssetType(name) {
-  const safeKeywords = ["채권혼합", "혼합", "TDF", "정기예금", "국채", "단기채", "금리", "MMF", "원리금"];
+  const safeKeywords = ["채권혼합", "혼합", "TDF", "정기예금", "국채", "단기채", "금리", "MMF", "원리금", "대기자산", "현금성", "이율보증"];
   return safeKeywords.some((kw) => name.includes(kw)) ? "safe" : "risk";
+}
+
+// 상품군(원리금보장 vs 실적배당형) 자동 판별
+function classifyCategoryType(name, fallbackType) {
+  const guaranteedKeywords = ["정기예금", "원리금", "대기자산", "현금성", "이율보증", "GIC", "저축은행"];
+  if (guaranteedKeywords.some((kw) => name.includes(kw))) return "원리금보장";
+  return fallbackType || "실적배당형";
 }
 
 // 수치 정규화 (손익, 수익률 계산)
@@ -78,6 +87,7 @@ function normalizeHoldings(rawList) {
     const profit = currentVal - principal;
     const returnRate = principal > 0 ? (profit / principal) * 100 : 0;
     const type = item.type || classifyAssetType(item.name);
+    const categoryType = item.categoryType || classifyCategoryType(item.name);
     return {
       name: item.name,
       principal,
@@ -85,7 +95,8 @@ function normalizeHoldings(rawList) {
       profit,
       returnRate,
       buyDate: item.buyDate || "-",
-      type
+      type,
+      categoryType
     };
   });
 }
@@ -165,6 +176,13 @@ function analyzeHoldingOutlook(item) {
       grade: "caution",
       badge: "주의 · 교체/리밸런싱 필요",
       detail: "관세·전기차 수요 둔화 우려로 손실폭(-30%대)이 포트폴리오에서 가장 큽니다. 단일 국내 그룹주 집중 비중(16%대)을 낮추고 배당·채권형 대안 종목으로 단계적 교체를 권장합니다."
+    };
+  }
+  if (n.includes("대기자산") || n.includes("현금성")) {
+    return {
+      grade: "neutral",
+      badge: "안정 · 대기자금(금리연동)",
+      detail: "시장금리 연동형(연 3.0%대) 수시 입출금 대기자산입니다. 유동성 확보 및 위험자산 70% 한도 유지에 기여하며, 금리 인하 시 일부를 만기매칭 채권형·정기예금으로 배분할 수 있습니다."
     };
   }
   if (n.includes("정기예금") || n.includes("원리금")) {
@@ -275,15 +293,30 @@ function buildAlternatives(holdings, riskRatio) {
 }
 
 // ============================================================================
-// 3. 신한은행 퇴직연금 엑셀 파싱 (SheetJS)
+// 3. 신한은행 퇴직연금 엑셀 파싱 (SheetJS - 원리금보장/실적배당형 동시 지원)
 // ============================================================================
-function parseShinhanWorkbook(workbook) {
+function parseShinhanWorkbook(workbook, fileName) {
   const parsed = [];
+  const lowerName = String(fileName || "").toLowerCase();
+  let detectedSource = "통합";
+  if (lowerName.includes("원리금보장")) detectedSource = "원리금보장";
+  else if (lowerName.includes("실적배당")) detectedSource = "실적배당형";
 
   for (const sheetName of workbook.SheetNames) {
     const sheet = workbook.Sheets[sheetName];
     const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
     if (!rows || rows.length === 0) continue;
+
+    // 시트 상단 제목으로도 원리금보장/실적배당형 구분 보조 판별
+    const topText = rows.slice(0, 4).flat().join(" ");
+    let sheetCategory = null;
+    if (topText.includes("원리금보장")) {
+      sheetCategory = "원리금보장";
+      if (detectedSource === "통합" && workbook.SheetNames.length === 1) detectedSource = "원리금보장";
+    } else if (topText.includes("실적배당")) {
+      sheetCategory = "실적배당형";
+      if (detectedSource === "통합" && workbook.SheetNames.length === 1) detectedSource = "실적배당형";
+    }
 
     let headerRowIdx = -1;
     let colName = -1;
@@ -348,14 +381,13 @@ function parseShinhanWorkbook(workbook) {
         name,
         principal: principalAmt,
         currentVal: evalAmt,
-        buyDate: colDate !== -1 ? String(row[colDate] || "-").trim() : "-"
+        buyDate: colDate !== -1 ? String(row[colDate] || "-").trim() : "-",
+        categoryType: sheetCategory || classifyCategoryType(name)
       });
     }
-
-    if (parsed.length > 0) break;
   }
 
-  return parsed;
+  return { items: parsed, sourceType: detectedSource };
 }
 
 // ============================================================================
@@ -687,6 +719,17 @@ function getHoldingComposition(item) {
       ]
     };
   }
+  if (n.includes("대기자산") || n.includes("현금성")) {
+    return {
+      issuer: "신한은행 퇴직연금",
+      productType: "원리금보장 시장금리 연동형 대기자산",
+      equityRatio: 0,
+      bondRatio: 100,
+      components: [
+        { name: "시장금리 연동형 현금성 대기자산", role: "수시 입출금 · 단기 유동성 (연 3%대)", weight: 100.0 }
+      ]
+    };
+  }
   if (n.includes("정기예금") || n.includes("원리금")) {
     return {
       issuer: n.includes("OK") ? "OK저축은행" : (n.includes("다올") ? "다올저축은행" : "금융기관"),
@@ -835,6 +878,7 @@ function renderHoldings(holdings, totalEval) {
     if (appState.filter === "profit") return item.profit >= 0;
     if (appState.filter === "loss") return item.profit < 0;
     if (appState.filter === "safe") return item.type === "safe";
+    if (appState.filter === "principal") return item.categoryType === "원리금보장";
     return true;
   });
 
@@ -858,7 +902,7 @@ function renderHoldings(holdings, totalEval) {
                 <i class="fa-solid fa-magnifying-glass-plus"></i>
               </button>
               <span class="item-meta">
-                <span class="asset-tag ${item.type}">${item.type === "safe" ? "안전자산" : "위험자산"}</span>
+                <span class="asset-tag ${item.categoryType === "원리금보장" ? "guaranteed" : item.type}">${item.categoryType === "원리금보장" ? "원리금보장" : (item.type === "safe" ? "안전자산" : "위험자산")}</span>
                 ${item.buyDate !== "-" ? `<span>신규 ${escapeHtml(item.buyDate)}</span>` : ""}
               </span>
             </td>
@@ -905,7 +949,7 @@ function renderHoldings(holdings, totalEval) {
                 <i class="fa-solid fa-magnifying-glass-plus"></i>
               </button>
                 <span class="item-meta">
-                  <span class="asset-tag ${item.type}">${item.type === "safe" ? "안전자산" : "위험자산"}</span>
+                  <span class="asset-tag ${item.categoryType === "원리금보장" ? "guaranteed" : item.type}">${item.categoryType === "원리금보장" ? "원리금보장" : (item.type === "safe" ? "안전자산" : "위험자산")}</span>
                   <span>비중 ${weight}%</span>
                 </span>
               </div>
@@ -1042,7 +1086,7 @@ function buildHistoryEntry(id, fileName, holdings, dateLabel) {
 
 function getDefaultHistory() {
   return [
-    buildHistoryEntry("hist_20261204", "report_20261204.xls", DEFAULT_HOLDINGS, "2026.12.04"),
+    buildHistoryEntry("hist_20261204", "신한은행 통합 (2026.12.04)", DEFAULT_HOLDINGS, "2026.12.04"),
     buildHistoryEntry("hist_20261028", "report_20261028.xls", HOLDINGS_20261028, "2026.10.28")
   ];
 }
@@ -1145,37 +1189,80 @@ function renderHistoryList() {
 }
 
 // ============================================================================
-// 6. 이벤트 바인딩 및 초기화
+// 6. 이벤트 바인딩 및 초기화 (단일/다중 파일 자동 병합 업로드)
 // ============================================================================
-function handleExcelFile(file) {
-  if (!file) return;
+function readWorkbookFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const result = parseShinhanWorkbook(workbook, file.name);
+        resolve({ fileName: file.name, ...result });
+      } catch (err) {
+        reject(err);
+      }
+    };
+    reader.onerror = () => reject(new Error(`${file.name} 파일을 읽지 못했습니다.`));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function handleExcelFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (files.length === 0) return;
   if (typeof XLSX === "undefined") {
     alert("엑셀 파싱 라이브러리를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.");
     return;
   }
 
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: "array" });
-      const extracted = parseShinhanWorkbook(workbook);
-
-      if (extracted.length === 0) {
-        alert("신한은행 퇴직연금 보유상품 표(상품명/매입원금/평가금액)를 찾지 못했습니다.\n신한은행 표준 다운로드 파일인지 확인해 주세요.");
-        return;
-      }
-
-      const normalized = normalizeHoldings(extracted);
-      appState.fileName = file.name;
-      appState.holdings = normalized;
-      addHistorySnapshot(file.name, normalized);
-      renderAll();
-    } catch (err) {
-      alert("엑셀 파일을 읽는 중 오류가 발생했습니다: " + err.message);
+  try {
+    const results = await Promise.all(files.map(readWorkbookFile));
+    const valid = results.filter((r) => r.items && r.items.length > 0);
+    if (valid.length === 0) {
+      alert("신한은행 퇴직연금 보유상품 표(상품명/원금금액·매입원금/평가금액)를 찾지 못했습니다.\n신한은행 표준 다운로드 파일인지 확인해 주세요.");
+      return;
     }
-  };
-  reader.readAsArrayBuffer(file);
+
+    let merged = [];
+    let labelName = "";
+
+    const hasFullReport = valid.some((v) => v.sourceType === "통합");
+    const hasGuaranteed = valid.some((v) => v.sourceType === "원리금보장");
+    const hasPerf = valid.some((v) => v.sourceType === "실적배당형");
+
+    if (hasFullReport || (hasGuaranteed && hasPerf)) {
+      // 통합 리포트 또는 원리금보장 + 실적배당형 동시 업로드 → 전체 합산 교체
+      merged = valid.flatMap((v) => v.items);
+      labelName = valid.length > 1
+        ? `통합(${valid.map((v) => v.sourceType).join("+")}) · ${valid[0].fileName}`
+        : valid[0].fileName;
+    } else if (hasGuaranteed && !hasPerf) {
+      // 원리금보장만 업로드 → 기존 실적배당형 유지 + 원리금보장 교체
+      const keptPerf = appState.holdings.filter((h) => h.categoryType !== "원리금보장");
+      const newGuaranteed = valid.flatMap((v) => v.items);
+      merged = [...newGuaranteed, ...keptPerf];
+      labelName = `통합(원리금+실적) · ${valid[0].fileName}`;
+    } else if (hasPerf && !hasGuaranteed) {
+      // 실적배당형만 업로드 → 기존 원리금보장 유지 + 실적배당형 교체
+      const keptGuaranteed = appState.holdings.filter((h) => h.categoryType === "원리금보장");
+      const newPerf = valid.flatMap((v) => v.items);
+      merged = [...keptGuaranteed, ...newPerf];
+      labelName = `통합(원리금+실적) · ${valid[0].fileName}`;
+    } else {
+      merged = valid.flatMap((v) => v.items);
+      labelName = valid[0].fileName;
+    }
+
+    const normalized = normalizeHoldings(merged);
+    appState.fileName = labelName;
+    appState.holdings = normalized;
+    addHistorySnapshot(labelName, normalized);
+    renderAll();
+  } catch (err) {
+    alert("엑셀 파일을 읽는 중 오류가 발생했습니다: " + err.message);
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1222,8 +1309,8 @@ document.addEventListener("DOMContentLoaded", () => {
   dropzone.addEventListener("click", () => fileInput.click());
 
   fileInput.addEventListener("change", (e) => {
-    if (e.target.files && e.target.files[0]) {
-      handleExcelFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length > 0) {
+      handleExcelFiles(e.target.files);
       fileInput.value = "";
     }
   });
@@ -1236,8 +1323,8 @@ document.addEventListener("DOMContentLoaded", () => {
   dropzone.addEventListener("drop", (e) => {
     e.preventDefault();
     dropzone.classList.remove("dragover");
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleExcelFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleExcelFiles(e.dataTransfer.files);
     }
   });
 
