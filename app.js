@@ -1,9 +1,9 @@
 /**
  * ============================================================================
  * 신한SOL 퇴직연금관리(SolDC) 코어 비즈니스 로직 (app.js)
- * - report_20261028.xls 세 번째 시트(보유 상품현황) 실제 15개 상품 데이터 연동
+ * - report_20261204.xls 세 번째 시트(보유 상품현황) 실제 10개 상품 데이터 연동
  * - 전 사이트 모든 금액 천 단위 콤마(,) 100% 적용 (formatWon)
- * - [보유상품(15종) 분석] 탭 전면 고도화 & 상품 심층 분석 상세 모달 구현
+ * - [보유상품(10종) 분석] 탭 전면 고도화 & 상품 심층 분석 상세 모달 구현
  * - 맞춤형 수익률 예측 슬라이더 및 위험자산 70% 사전 실시간 진단
  * ============================================================================
  */
@@ -19,7 +19,7 @@ const pensionState = {
   accountName: "김광수 님의 DC 확정기여형",
   accountNo: "신한 110-***-849201",
   
-  // 엑셀 report_20261028.xls 세 번째 탭 실제 15개 보유 상품 (HTS급 정밀 메타데이터 보강)
+  // 엑셀 report_20261204.xls 세 번째 탭 실제 10개 보유 상품 (HTS급 정밀 메타데이터 보강)
   holdings: [
     {
       id: "P001",
@@ -30,21 +30,21 @@ const pensionState = {
       group: "주식형",
       type: "risk",
       principal: 7690945,
-      profit: 1785125,
-      currentVal: 9476070,
-      returnRate: 23.21,
+      profit: 2276855,
+      currentVal: 9967800,
+      returnRate: 29.60,
       riskLevel: "위험(주식형)",
-      nav: 14250,
+      nav: 14989,
       quantity: 665,
-      buyDate: "2024.03.15",
+      buyDate: "2025.06.05",
       expenseRatio: 0.45,
-      return1M: 5.40,
-      return3M: 12.80,
-      return6M: 18.20,
-      return1Y: 23.21,
+      return1M: 6.40,
+      return3M: 15.20,
+      return6M: 21.80,
+      return1Y: 29.60,
       equityRatio: 100,
       bondRatio: 0,
-      strategy: "원전 르네상스 및 SMR 수출 모멘텀으로 최고 수익률(+23.2%) 달성. 목표 수익률 도달에 따라 일부 이익 실현 후 채권혼합 안전자산으로 리밸런싱을 권장합니다."
+      strategy: "원전 르네상스 및 SMR 수출 모멘텀으로 포트폴리오 내 최고 수익률(+29.60%) 달성. 목표 수익률 도달에 따라 일부 이익 실현 후 안전자산으로 리밸런싱을 권장합니다."
     },
     {
       id: "P002",
@@ -54,250 +54,175 @@ const pensionState = {
       category: "실적배당형 (자동차 섹터 ETF)",
       group: "주식형",
       type: "risk",
-      principal: 7761645,
-      profit: -2846645,
-      currentVal: 4915000,
-      returnRate: -36.68,
+      principal: 8745375,
+      profit: -2695775,
+      currentVal: 6049600,
+      returnRate: -30.83,
       riskLevel: "위험(주식형)",
-      nav: 19660,
-      quantity: 250,
-      buyDate: "2024.01.10",
+      nav: 21452,
+      quantity: 282,
+      buyDate: "2026.05.18",
       expenseRatio: 0.40,
-      return1M: -3.20,
-      return3M: -11.50,
-      return6M: -22.40,
-      return1Y: -36.68,
+      return1M: -2.40,
+      return3M: -9.80,
+      return6M: -20.50,
+      return1Y: -30.83,
       equityRatio: 100,
       bondRatio: 0,
-      strategy: "전기차 캐즘 및 관세 이슈로 손실(-36.7%) 구간입니다. 밸류에이션 저점 구간이므로 무리한 손절보다는 실적 턴어라운드 확인 후 비중 조절을 제안합니다."
+      strategy: "전기차 캐즘 및 관세 이슈로 손실(-30.83%) 구간이나 이전 대비 일부 회복세입니다. 실적 턴어라운드 확인 후 비중 조절을 제안합니다."
     },
     {
       id: "P003",
-      name: "KODEX 삼성전자채권혼합",
-      code: "448330",
-      issuer: "삼성자산운용",
-      category: "실적배당형 (채권혼합 ETF)",
-      group: "채권혼합",
-      type: "safe",
-      principal: 3504110,
-      profit: 740230,
-      currentVal: 4244340,
-      returnRate: 21.12,
-      riskLevel: "안전(혼합형)",
-      nav: 11470,
-      quantity: 370,
-      buyDate: "2024.02.20",
-      expenseRatio: 0.25,
-      return1M: 1.80,
-      return3M: 6.20,
-      return6M: 14.50,
-      return1Y: 21.12,
-      equityRatio: 30,
-      bondRatio: 70,
-      strategy: "삼성전자와 우량 국공채가 3:7로 혼합된 안전자산입니다. 채권의 안정적 이자 수익과 주가 상승이 결합되어 견고한 성과(+21.1%)를 유지 중입니다."
-    },
-    {
-      id: "P004",
-      name: "SOL 조선TOP3플러스",
-      code: "468390",
-      issuer: "신한자산운용",
-      category: "실적배당형 (조선 섹터 ETF)",
-      group: "주식형",
-      type: "risk",
-      principal: 4635145,
-      profit: -1171945,
-      currentVal: 3463200,
-      returnRate: -25.28,
-      riskLevel: "위험(주식형)",
-      nav: 11544,
-      quantity: 300,
-      buyDate: "2024.04.12",
-      expenseRatio: 0.45,
-      return1M: -1.50,
-      return3M: -8.40,
-      return6M: -16.20,
-      return1Y: -25.28,
-      equityRatio: 100,
-      bondRatio: 0,
-      strategy: "조선 3사 수주잔고 고선가 물량 인도가 가속화되는 구간입니다. 중장기 실적 개선 관점에서 포지션 유지를 추천합니다."
-    },
-    {
-      id: "P005",
       name: "SOL AI반도체TOP2플러스",
       code: "479620",
       issuer: "신한자산운용",
       category: "실적배당형 (반도체 섹터 ETF)",
       group: "주식형",
       type: "risk",
-      principal: 3968395,
-      profit: -511045,
-      currentVal: 3457350,
-      returnRate: -12.88,
+      principal: 5733746,
+      profit: -404446,
+      currentVal: 5329300,
+      returnRate: -7.05,
       riskLevel: "위험(주식형)",
-      nav: 13830,
-      quantity: 250,
-      buyDate: "2024.05.08",
+      nav: 14804,
+      quantity: 360,
+      buyDate: "2026.05.18",
       expenseRatio: 0.45,
-      return1M: 2.10,
-      return3M: -4.20,
-      return6M: -8.90,
-      return1Y: -12.88,
+      return1M: 3.20,
+      return3M: -2.10,
+      return6M: -5.40,
+      return1Y: -7.05,
       equityRatio: 100,
       bondRatio: 0,
-      strategy: "글로벌 빅테크의 AI 인프라 투자 지속으로 HBM 수요가 탄탄합니다. 단기 조정을 분할 매수 기회로 활용 가능합니다."
+      strategy: "글로벌 빅테크의 AI 인프라 투자 지속으로 HBM 수요가 탄탄하며 손실폭이 -7.05%까지 축소되었습니다. 단기 조정을 분할 매수 기회로 활용 가능합니다."
+    },
+    {
+      id: "P004",
+      name: "KODEX 삼성전자채권혼합",
+      code: "448330",
+      issuer: "삼성자산운용",
+      category: "실적배당형 (채권혼합 ETF)",
+      group: "채권혼합",
+      type: "safe",
+      principal: 4519760,
+      profit: 620710,
+      currentVal: 5140470,
+      returnRate: 13.73,
+      riskLevel: "안전(혼합형)",
+      nav: 11683,
+      quantity: 440,
+      buyDate: "2026.01.02",
+      expenseRatio: 0.25,
+      return1M: 1.50,
+      return3M: 5.10,
+      return6M: 10.20,
+      return1Y: 13.73,
+      equityRatio: 30,
+      bondRatio: 70,
+      strategy: "삼성전자와 우량 국공채가 3:7로 혼합된 안전자산입니다. 추가 매수 이후에도 견고한 성과(+13.73%)를 유지하며 포트폴리오 방어 역할을 수행 중입니다."
+    },
+    {
+      id: "P005",
+      name: "SOL 조선TOP3플러스",
+      code: "468390",
+      issuer: "신한자산운용",
+      category: "실적배당형 (조선 섹터 ETF)",
+      group: "주식형",
+      type: "risk",
+      principal: 4870925,
+      profit: -1175940,
+      currentVal: 3694985,
+      returnRate: -24.14,
+      riskLevel: "위험(주식형)",
+      nav: 11919,
+      quantity: 310,
+      buyDate: "2025.06.09",
+      expenseRatio: 0.45,
+      return1M: -1.10,
+      return3M: -7.50,
+      return6M: -14.80,
+      return1Y: -24.14,
+      equityRatio: 100,
+      bondRatio: 0,
+      strategy: "조선 3사 수주잔고 고선가 물량 인도가 가속화되는 구간입니다. 중장기 실적 개선 관점에서 포지션 유지를 추천합니다."
     },
     {
       id: "P006",
-      name: "미래에셋퇴직플랜KRX100 40 [채권혼합]",
-      code: "KRZ501239011",
-      issuer: "미래에셋자산운용",
-      category: "실적배당형 (채권혼합 펀드)",
-      group: "채권혼합",
-      type: "safe",
-      principal: 2462641,
-      profit: 415699,
-      currentVal: 2878340,
-      returnRate: 16.88,
-      riskLevel: "안전(혼합형)",
-      nav: 1285,
-      quantity: 2240000,
-      buyDate: "2023.11.01",
-      expenseRatio: 0.52,
-      return1M: 1.20,
-      return3M: 4.80,
-      return6M: 10.50,
-      return1Y: 16.88,
-      equityRatio: 40,
-      bondRatio: 60,
-      strategy: "KRX100 우량 지수 40%와 국공채 60%를 결합하여 안정적이고 지속적인 우상향 복리 수익(+16.9%)을 시현하고 있습니다."
-    },
-    {
-      id: "P007",
-      name: "신한퇴직연금가치40 [채권혼합]",
-      code: "KRZ501839211",
-      issuer: "신한자산운용",
-      category: "실적배당형 (채권혼합 펀드)",
-      group: "채권혼합",
-      type: "safe",
-      principal: 2196451,
-      profit: 299238,
-      currentVal: 2495689,
-      returnRate: 13.62,
-      riskLevel: "안전(혼합형)",
-      nav: 1312,
-      quantity: 1902200,
-      buyDate: "2023.12.15",
-      expenseRatio: 0.48,
-      return1M: 0.90,
-      return3M: 3.90,
-      return6M: 8.70,
-      return1Y: 13.62,
-      equityRatio: 40,
-      bondRatio: 60,
-      strategy: "저평가 가치주와 우량 단기채권을 선별 편입하여 시장 하락기에도 원금을 탄탄히 방어하는 핵심 디펜시브 펀드입니다."
-    },
-    {
-      id: "P008",
       name: "PLUS K방산",
       code: "468320",
       issuer: "한화자산운용",
       category: "실적배당형 (방산 섹터 ETF)",
       group: "주식형",
       type: "risk",
-      principal: 2177017,
-      profit: -370767,
-      currentVal: 1806250,
-      returnRate: -17.03,
+      principal: 2419137,
+      profit: -284487,
+      currentVal: 2134650,
+      returnRate: -11.76,
       riskLevel: "위험(주식형)",
-      nav: 14450,
-      quantity: 125,
-      buyDate: "2024.06.01",
+      nav: 15248,
+      quantity: 140,
+      buyDate: "2025.05.28",
       expenseRatio: 0.40,
-      return1M: -2.10,
-      return3M: -6.50,
-      return6M: -11.20,
-      return1Y: -17.03,
+      return1M: -1.60,
+      return3M: -5.20,
+      return6M: -9.40,
+      return1Y: -11.76,
       equityRatio: 100,
       bondRatio: 0,
-      strategy: "유럽 및 중동 향 K-방산 수출 수주가 지속되고 있어 2분기 이후 수주 공시에 따른 가파른 반등이 기대됩니다."
+      strategy: "유럽 및 중동 향 K-방산 수출 수주가 지속되고 있어 추가 수주 공시에 따른 반등 모멘텀이 기대됩니다."
+    },
+    {
+      id: "P007",
+      name: "TIGER 2차전지TOP10",
+      code: "364980",
+      issuer: "미래에셋자산운용",
+      category: "실적배당형 (2차전지 테마 ETF)",
+      group: "주식형",
+      type: "risk",
+      principal: 1439305,
+      profit: 173215,
+      currentVal: 1612520,
+      returnRate: 12.03,
+      riskLevel: "위험(주식형)",
+      nav: 11518,
+      quantity: 140,
+      buyDate: "2026.11.20",
+      expenseRatio: 0.40,
+      return1M: 12.03,
+      return3M: 12.03,
+      return6M: 12.03,
+      return1Y: 12.03,
+      equityRatio: 100,
+      bondRatio: 0,
+      strategy: "신규 편입 종목으로 단기 반등 모멘텀을 확보하며 +12.03%의 양호한 초기 수익률을 기록 중입니다."
+    },
+    {
+      id: "P008",
+      name: "SOL 금융지주플러스고배당",
+      code: "484820",
+      issuer: "신한자산운용",
+      category: "실적배당형 (고배당 ETF)",
+      group: "고배당",
+      type: "risk",
+      principal: 1172238,
+      profit: 264522,
+      currentVal: 1436760,
+      returnRate: 22.57,
+      riskLevel: "위험(주식형)",
+      nav: 13061,
+      quantity: 110,
+      buyDate: "2025.07.04",
+      expenseRatio: 0.40,
+      return1M: 3.80,
+      return3M: 9.40,
+      return6M: 16.20,
+      return1Y: 22.57,
+      equityRatio: 100,
+      bondRatio: 0,
+      strategy: "국내 4대 금융지주의 주주환원율 확대와 높은 분배금 수익을 바탕으로 +22.57%의 견조한 수익률을 달성 중입니다."
     },
     {
       id: "P009",
-      name: "삼성퇴직연금KOSPI200 [채권혼합]",
-      code: "KRZ501939111",
-      issuer: "삼성자산운용",
-      category: "실적배당형 (채권혼합 펀드)",
-      group: "채권혼합",
-      type: "safe",
-      principal: 1477587,
-      profit: 273189,
-      currentVal: 1750776,
-      returnRate: 18.49,
-      riskLevel: "안전(혼합형)",
-      nav: 1405,
-      quantity: 1246100,
-      buyDate: "2023.10.15",
-      expenseRatio: 0.50,
-      return1M: 1.50,
-      return3M: 5.10,
-      return6M: 11.80,
-      return1Y: 18.49,
-      equityRatio: 40,
-      bondRatio: 60,
-      strategy: "코스피 200 지수 추종과 채권 배분으로 균형 잡힌 수익률을 제공하며, 위험자산 70% 한도에 포함되지 않는 안전자산입니다."
-    },
-    {
-      id: "P010",
-      name: "신한스노우볼인컴 [채권혼합]",
-      code: "KRZ501938911",
-      issuer: "신한자산운용",
-      category: "실적배당형 (채권혼합 펀드)",
-      group: "채권혼합",
-      type: "safe",
-      principal: 1231320,
-      profit: 217515,
-      currentVal: 1448835,
-      returnRate: 17.67,
-      riskLevel: "안전(혼합형)",
-      nav: 1254,
-      quantity: 1155300,
-      buyDate: "2024.01.20",
-      expenseRatio: 0.46,
-      return1M: 1.10,
-      return3M: 4.50,
-      return6M: 10.90,
-      return1Y: 17.67,
-      equityRatio: 35,
-      bondRatio: 65,
-      strategy: "배당 및 이자 인컴 수익을 원금에 자동 재투자하여 시간 경과에 따라 눈덩이(Snowball)처럼 불어나는 복리 효과를 발휘합니다."
-    },
-    {
-      id: "P011",
-      name: "신한삼성전자알파 [채권혼합]",
-      code: "KRZ501938811",
-      issuer: "신한자산운용",
-      category: "실적배당형 (채권혼합 펀드)",
-      group: "채권혼합",
-      type: "safe",
-      principal: 1182068,
-      profit: 225498,
-      currentVal: 1407566,
-      returnRate: 19.08,
-      riskLevel: "안전(혼합형)",
-      nav: 1340,
-      quantity: 1050400,
-      buyDate: "2024.02.11",
-      expenseRatio: 0.48,
-      return1M: 1.40,
-      return3M: 5.60,
-      return6M: 12.30,
-      return1Y: 19.08,
-      equityRatio: 40,
-      bondRatio: 60,
-      strategy: "삼성전자 개별 알파 전략과 채권 쿠폰 수익의 시너지로 시장 대비 초과 수익(+19.1%)을 지속 창출하고 있습니다."
-    },
-    {
-      id: "P012",
       name: "교보평생든든적격TDF2040 [주식혼합]",
       code: "KRZ501938711",
       issuer: "교보악사자산운용",
@@ -305,96 +230,46 @@ const pensionState = {
       group: "TDF",
       type: "safe",
       principal: 1137600,
-      profit: 46233,
-      currentVal: 1183833,
-      returnRate: 4.06,
+      profit: -2437,
+      currentVal: 1135163,
+      returnRate: -0.21,
       riskLevel: "안전(적격TDF)",
-      nav: 1088,
+      nav: 1043,
       quantity: 1088000,
-      buyDate: "2024.03.01",
-      expenseRatio: 0.38,
-      return1M: 0.40,
-      return3M: 1.20,
-      return6M: 2.80,
-      return1Y: 4.06,
+      buyDate: "2026.01.07",
+      expenseRatio: 0.51,
+      return1M: -0.40,
+      return3M: -0.80,
+      return6M: -0.50,
+      return1Y: -0.21,
       equityRatio: 55,
       bondRatio: 45,
       strategy: "은퇴 시점인 2040년을 타겟으로 자산배분이 자동 조절되는 생애주기 펀드로, 안전자산으로 100% 편입 가능합니다."
     },
     {
-      id: "P013",
-      name: "OK저축은행 퇴직연금정기예금 (DC)",
-      code: "OK-DEP12",
-      issuer: "OK저축은행",
-      category: "원리금보장 (정기예금)",
-      group: "정기예금",
-      type: "safe",
-      principal: 1137600,
-      profit: 27107,
-      currentVal: 1164707,
-      returnRate: 2.38,
-      riskLevel: "안전(정기예금)",
-      nav: 1000,
-      quantity: 1164707,
-      buyDate: "2024.01.01",
-      expenseRatio: 0.00,
-      return1M: 0.20,
-      return3M: 0.60,
-      return6M: 1.20,
-      return1Y: 2.38,
-      equityRatio: 0,
-      bondRatio: 0,
-      strategy: "원금과 약정 이자가 100% 보장되는 확정금리형 예금입니다. 예금자보호법(5천만원 한도) 적용을 받습니다."
-    },
-    {
-      id: "P014",
-      name: "SOL 금융지주플러스고배당",
-      code: "484820",
-      issuer: "신한자산운용",
-      category: "실적배당형 (고배당 ETF)",
-      group: "고배당",
-      type: "risk",
-      principal: 933003,
-      profit: 200997,
-      currentVal: 1134000,
-      returnRate: 21.54,
-      riskLevel: "위험(주식형)",
-      nav: 12600,
-      quantity: 90,
-      buyDate: "2024.06.15",
-      expenseRatio: 0.40,
-      return1M: 3.50,
-      return3M: 8.90,
-      return6M: 15.40,
-      return1Y: 21.54,
-      equityRatio: 100,
-      bondRatio: 0,
-      strategy: "국내 4대 금융지주의 주주환원율 확대와 높은 분배금 수익을 바탕으로 높은 누적수익률(+21.5%)을 달성 중입니다."
-    },
-    {
-      id: "P015",
-      name: "다올저축은행 퇴직연금정기예금 (DC)",
-      code: "DAOL-DEP12",
-      issuer: "다올저축은행",
-      category: "원리금보장 (정기예금)",
-      group: "정기예금",
+      id: "P010",
+      name: "IBK플레인바닐라EMP [혼합-재간접형]",
+      code: "KRZ501939211",
+      issuer: "IBK자산운용",
+      category: "실적배당형 (혼합-재간접형 펀드)",
+      group: "채권혼합",
       type: "safe",
       principal: 758400,
-      profit: 18575,
-      currentVal: 776975,
-      returnRate: 2.45,
-      riskLevel: "안전(정기예금)",
-      nav: 1000,
-      quantity: 792461,
-      buyDate: "2024.02.01",
-      expenseRatio: 0.00,
-      return1M: 0.20,
-      return3M: 0.60,
-      return6M: 1.20,
-      return1Y: 2.35,
-      equityRatio: 0,
-      bondRatio: 0,
-      strategy: "원리금 보장형 정기예금으로 유동성 완충 역할을 하며 확정 수익을 안정적으로 축적합니다."
+      profit: -9523,
+      currentVal: 748877,
+      returnRate: -1.26,
+      riskLevel: "안전(혼합형)",
+      nav: 987,
+      quantity: 758400,
+      buyDate: "2026.01.07",
+      expenseRatio: 0.79,
+      return1M: -0.60,
+      return3M: -1.10,
+      return6M: -1.20,
+      return1Y: -1.26,
+      equityRatio: 40,
+      bondRatio: 60,
+      strategy: "글로벌 ETF 자산배분 전략을 활용하는 혼합-재간접형 펀드로 포트폴리오 분산 효과를 제공합니다."
     }
   ],
 
@@ -1015,29 +890,29 @@ function renderPerformanceChart(period = "1년") {
 
   if (period === "1개월") {
     labels = ["1주전", "2주전", "3주전", "현재"];
-    assetValues = [41200000, 41350000, 41480000, 41602931];
-    principalValues = [43467927, 43467927, 43467927, 43467927];
+    assetValues = [38100000, 37850000, 37500000, 37250125];
+    principalValues = [38487431, 38487431, 38487431, 38487431];
   } else if (period === "3개월") {
-    labels = ["26.08", "26.09", "26.10"];
-    assetValues = [41200000, 41400000, 41602931];
-    principalValues = [43450000, 43460000, 43467927];
+    labels = ["26.10", "26.11", "26.12"];
+    assetValues = [41602931, 38200000, 37250125];
+    principalValues = [43467927, 38487431, 38487431];
   } else if (period === "6개월") {
-    labels = ["26.05", "26.06", "26.07", "26.08", "26.09", "26.10"];
-    assetValues = [42800000, 42100000, 41500000, 41200000, 41400000, 41602931];
-    principalValues = [43200000, 43300000, 43400000, 43450000, 43460000, 43467927];
+    labels = ["26.07", "26.08", "26.09", "26.10", "26.11", "26.12"];
+    assetValues = [41500000, 41200000, 41400000, 41602931, 38200000, 37250125];
+    principalValues = [43400000, 43450000, 43460000, 43467927, 38487431, 38487431];
   } else if (period === "3년") {
-    labels = ["24.상반기", "24.하반기", "25.상반기", "25.하반기", "26.상반기", "현재(26.10)"];
-    assetValues = [35000000, 38500000, 42000000, 44500000, 42800000, 41602931];
-    principalValues = [34000000, 37000000, 40000000, 42500000, 43200000, 43467927];
+    labels = ["24.상반기", "24.하반기", "25.상반기", "25.하반기", "26.상반기", "현재(26.12)"];
+    assetValues = [35000000, 38500000, 42000000, 44500000, 42800000, 37250125];
+    principalValues = [34000000, 37000000, 40000000, 42500000, 43200000, 38487431];
   } else if (period === "전체") {
-    labels = ["가입(23년)", "24년", "25년", "26년 현재"];
-    assetValues = [30000000, 38500000, 44500000, 41602931];
-    principalValues = [29000000, 37000000, 42500000, 43467927];
+    labels = ["가입(22년)", "24년", "25년", "26.12 현재"];
+    assetValues = [30000000, 38500000, 44500000, 37250125];
+    principalValues = [29000000, 37000000, 42500000, 38487431];
   } else {
     // 기본: 1년
-    labels = ["25.11", "25.12", "26.01", "26.02", "26.03", "26.04", "26.05", "26.06", "26.07", "26.08", "26.09", "26.10"];
-    assetValues = [44500000, 44100000, 43200000, 43800000, 44200000, 43900000, 42800000, 42100000, 41500000, 41200000, 41400000, 41602931];
-    principalValues = [41000000, 41500000, 42000000, 42500000, 42800000, 43000000, 43200000, 43300000, 43400000, 43450000, 43460000, 43467927];
+    labels = ["26.01", "26.02", "26.03", "26.04", "26.05", "26.06", "26.07", "26.08", "26.09", "26.10", "26.11", "26.12"];
+    assetValues = [43200000, 43800000, 44200000, 43900000, 42800000, 42100000, 41500000, 41200000, 41400000, 41602931, 38200000, 37250125];
+    principalValues = [42000000, 42500000, 42800000, 43000000, 43200000, 43300000, 43400000, 43450000, 43460000, 43467927, 38487431, 38487431];
   }
 
   perfChartInstance = new Chart(ctx, {
@@ -1156,7 +1031,7 @@ function renderPortfolioDonut() {
 }
 
 // ============================================================================
-// 8. 대시보드 내 보유 15개 상품 테이블 & 모바일 카드 렌더링
+// 8. 대시보드 내 보유 10개 상품 테이블 & 모바일 카드 렌더링
 // ============================================================================
 function renderHoldingsTable(filter) {
   const tbody = document.getElementById("holdingsTableBody");
@@ -1249,7 +1124,7 @@ function renderHoldingsTable(filter) {
 }
 
 // ============================================================================
-// 9. [보유상품(15종) 분석] 전용 탭 화면 전면 렌더링 (심층 분석 뷰 & 실시간 필터/정렬)
+// 9. [보유상품(10종) 분석] 전용 탭 화면 전면 렌더링 (심층 분석 뷰 & 실시간 필터/정렬)
 // ============================================================================
 let currentHoldingsFilter = "all";
 
@@ -1712,7 +1587,7 @@ function initCalculators() {
   if (!btnCalc) return;
 
   btnCalc.addEventListener("click", () => {
-    const totalAsset = parseFloat(document.getElementById("inputCurrentTotalAsset").value) || 41602931;
+    const totalAsset = parseFloat(document.getElementById("inputCurrentTotalAsset").value) || 37250125;
     const retireAge = parseInt(document.getElementById("inputRetireAge").value) || 60;
     const payoutYears = parseInt(document.getElementById("inputPayoutYears").value) || 20;
     const expectedReturn = parseFloat(document.getElementById("inputExpectedReturn").value) || 6.5;
@@ -1992,7 +1867,7 @@ function initModals() {
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `신한SOL_퇴직연금_보유상품현황_15종_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `신한SOL_퇴직연금_보유상품현황_10종_${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
   }
 
@@ -2107,7 +1982,7 @@ window.confirmRebalanceExecution = function() {
   renderExcelRawDataGrid();
 
   closeRebalanceConfirmModal();
-  alert("AI 스마트 리밸런싱 매매 주문이 신한SOL 시스템에 정상 체결되었습니다!\n보유 15종 포트폴리오 비중 및 대시보드가 실시간으로 업데이트되었습니다.");
+  alert("AI 스마트 리밸런싱 매매 주문이 신한SOL 시스템에 정상 체결되었습니다!\n보유 10종 포트폴리오 비중 및 대시보드가 실시간으로 업데이트되었습니다.");
 };
 
 // ============================================================================
@@ -2116,7 +1991,7 @@ window.confirmRebalanceExecution = function() {
 let taxScheduleChartInstance = null;
 
 function renderTaxPayoutSchedule() {
-  const totalAsset = parseFloat(document.getElementById("inputCurrentTotalAsset")?.value) || 41602931;
+  const totalAsset = parseFloat(document.getElementById("inputCurrentTotalAsset")?.value) || 37250125;
   const retireAge = parseInt(document.getElementById("inputRetireAge")?.value) || 60;
   const payoutYears = parseInt(document.getElementById("inputPayoutYears")?.value) || 20;
   const expectedReturn = parseFloat(document.getElementById("inputExpectedReturn")?.value) || 6.5;
@@ -2281,14 +2156,14 @@ function initExcelDropzone() {
 
   input.addEventListener("change", (e) => {
     if (e.target.files && e.target.files[0]) {
-      alert(`신규 엑셀 리포트 [${e.target.files[0].name}] 업로드가 완료되었습니다.\n실데이터 15개 상품이 정상 동기화되었습니다.`);
+      alert(`신규 엑셀 리포트 [${e.target.files[0].name}] 업로드가 완료되었습니다.\n실데이터 10개 상품이 정상 동기화되었습니다.`);
     }
   });
 
   const btnReload = document.getElementById("btnReloadReport");
   if (btnReload) {
     btnReload.addEventListener("click", () => {
-      alert("d:\\92.SW\\SolDC\\수익리포트\\report_20261028.xls 파일의 3번째 탭(15개 상품) 데이터와 완벽히 동기화되었습니다.");
+      alert("d:\\92.SW\\SolDC\\수익리포트\\report_20261204.xls 파일의 3번째 탭(10개 상품) 데이터와 완벽히 동기화되었습니다.");
     });
   }
 }

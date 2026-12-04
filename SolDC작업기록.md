@@ -346,3 +346,18 @@
    - Git 커밋(`a9080ec`) 및 `main`, `gh-pages` 브랜치 원격 푸시 완료.
    - GitHub Actions `pages build and deployment`: **`success`** 달성.
    - 실서버 응답 검증: `https://wisekks-arch.github.io/soldc/index.html` (HTTP 200 OK, `Content-Length: 136424`, 실서버 정상 서비스 중).
+
+
+---
+
+## 18. `report_20261204.xls` 기준 수익리포트 데이터 전면 반영 (2026-12-04 11:08)
+1. **사용자 요청**:
+   - *"report_20261204.xls 파일 기준 수익리포트 시스템에 반영해줘"*
+2. **주요 작업 내역**:
+   - `app.js`: `pensionState.holdings`를 `report_20261204.xls`(Page 3) 및 `신한은행_실적배당형상품별수익률_20261204104343.xls` 기준 **실보유 10개 상품**으로 교체 및 시계열 차트(`renderPerformanceChart`)·계산기 기본값 최신화.
+     - 총 매입원금: `38,487,431원` / 총 평가금액: `37,250,125원` / 총 평가손익: `-1,237,306원 (-3.21%)`
+     - 위험자산 7종(`30,225,615원`, `81.14%`) / 안전자산 3종(`7,024,510원`, `18.86%`)
+   - `index.html`: 보유상품(10종) 정밀 분석 배너, 자산배분 비중, 손익 기여도 칩, 필터 툴바 및 엑셀 연동 관리 탭 파일 정보(`report_20261204.xls`) 전면 동기화.
+   - `docs/`: `app.js`, `index.html`, `style.css` 최신 동기화.
+3. **스크립트 무결성 검증**:
+   - `app.js` 괄호/중괄호/대괄호/문자열 균형 검증 통과 (`Parens: 0, Braces: 0, Brackets: 0`).

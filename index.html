@@ -76,7 +76,7 @@
         <div class="header-right">
           <div class="search-box-wrap d-none-mobile">
             <i class="fa-solid fa-magnifying-glass search-icon"></i>
-            <input type="text" placeholder="보유 15개 상품 검색..." id="globalSearchInput">
+            <input type="text" placeholder="보유 10개 상품 검색..." id="globalSearchInput">
           </div>
           <div class="top-risk-mini-badge d-none-mobile" title="퇴직연금 건강점수 및 법정 70% 준수">
             <span class="label">건강점수</span>
@@ -120,7 +120,7 @@
                 <a href="#dashboard"><i class="fa-solid fa-house"></i><span>종합 대시보드</span></a>
               </li>
               <li class="nav-item" data-tab="holdings">
-                <a href="#holdings"><i class="fa-solid fa-vault"></i><span>보유자산 15종</span></a>
+                <a href="#holdings"><i class="fa-solid fa-vault"></i><span>보유자산 10종</span></a>
               </li>
               <li class="nav-item" data-tab="return-analysis">
                 <a href="#return-analysis"><i class="fa-solid fa-chart-line"></i><span>수익률 정밀분석</span></a>
@@ -364,8 +364,8 @@
           <section class="tab-pane" id="pane-holdings">
             <div class="pane-header-box">
               <div class="title-meta">
-                <h2>보유상품(15종) 및 수익률 정밀 분석</h2>
-                <p>엑셀 세 번째 시트의 각 종목별 수익 기여도, 손익 분포 및 자산군별 변동성을 분석합니다.</p>
+                <h2>보유상품(10종) 및 수익률 정밀 분석</h2>
+                <p>엑셀 세 번째 시트(report_20261204.xls)의 각 종목별 수익 기여도, 손익 분포 및 자산군별 변동성을 분석합니다.</p>
               </div>
             </div>
 
@@ -375,28 +375,28 @@
             <div class="detailed-summary-banner mb-4">
               <div class="summary-col">
                 <span class="sub"><i class="fa-solid fa-vault text-brand me-1"></i>총 평가 적립금</span>
-                <strong class="main-val">41,602,931 원</strong>
-                <span class="foot-desc text-muted">엑셀 15종 실보유 합계</span>
+                <strong class="main-val">37,250,125 원</strong>
+                <span class="foot-desc text-muted">엑셀 10종 실보유 합계</span>
               </div>
               <div class="summary-col">
-                <span class="sub"><i class="fa-solid fa-money-bill-transfer me-1"></i>총 납입 원금</span>
-                <strong class="main-val">43,467,927 원</strong>
+                <span class="sub"><i class="fa-solid fa-money-bill-transfer me-1"></i>총 매입 원금</span>
+                <strong class="main-val">38,487,431 원</strong>
                 <span class="foot-desc text-muted">실제 투자 매입원금</span>
               </div>
               <div class="summary-col">
                 <span class="sub"><i class="fa-solid fa-chart-line text-negative me-1"></i>총 평가 손익</span>
-                <strong class="main-val text-negative">-1,864,996 원 (-4.29%)</strong>
-                <span class="foot-desc text-negative"><i class="fa-solid fa-arrow-trend-down"></i> 원금 대비 -4.3% 구간</span>
+                <strong class="main-val text-negative">-1,237,306 원 (-3.21%)</strong>
+                <span class="foot-desc text-negative"><i class="fa-solid fa-arrow-trend-down"></i> 원금 대비 -3.2% 구간</span>
               </div>
               <div class="summary-col">
                 <span class="sub"><i class="fa-solid fa-scale-balanced text-brand me-1"></i>운용 승률 및 분포</span>
-                <strong class="main-val text-brand">수익 10종 / 손실 5종</strong>
-                <span class="foot-desc text-success">종목 승률 66.7% 유지</span>
+                <strong class="main-val text-brand">수익 4종 / 손실 6종</strong>
+                <span class="foot-desc text-muted">종목 승률 40.0% (2026.12.04 기준)</span>
               </div>
             </div>
 
             <!-- =============================================================
-                 [보유상품 정밀 분석 섹션 2: 자산군별 3대 배분 비중 & 법정 70% 진단]
+                 [보유상품 정밀 분석 섹션 2: 자산군별 배분 비중 & 법정 70% 진단]
                  ============================================================= -->
             <div class="dashboard-panel mb-4">
               <div class="panel-header-compact">
@@ -404,39 +404,38 @@
                   <i class="fa-solid fa-chart-pie text-brand"></i>
                   <h3 class="panel-sub-title">포트폴리오 자산군별 배분 비중 및 위험자산 법정 70% 진단</h3>
                 </div>
-                <span class="tag-status-safe"><i class="fa-solid fa-circle-check"></i> 위험자산 58.3% (법정한도 70% 안전 준수)</span>
+                <span class="tag-status-warning"><i class="fa-solid fa-triangle-exclamation"></i> 위험자산 81.1% (법정한도 70% 초과 주의)</span>
               </div>
 
               <!-- 멀티 컬러 자산 비중 프로그레스 바 -->
               <div class="asset-allocation-bar-wrap mt-3">
                 <div class="allocation-multi-bar">
-                  <div class="bar-segment equity" style="width: 58.3%;" title="주식형/테마ETF (58.3%)">58.3%</div>
-                  <div class="bar-segment bond" style="width: 37.0%;" title="채권 및 TDF/혼합형 (37.0%)">37.0%</div>
-                  <div class="bar-segment deposit" style="width: 4.7%;" title="원리금보장 예금 (4.7%)">4.7%</div>
+                  <div class="bar-segment equity" style="width: 81.1%;" title="주식형/테마ETF (81.1%)">81.1%</div>
+                  <div class="bar-segment bond" style="width: 18.9%;" title="채권 및 TDF/혼합형 (18.9%)">18.9%</div>
                 </div>
                 <div class="allocation-legend-grid mt-3">
                   <div class="legend-card">
                     <span class="dot equity"></span>
                     <div class="meta">
-                      <span class="type">주식형 / 위험자산 (6종)</span>
-                      <strong class="val">24,256,070원 <small class="text-brand">(58.3%)</small></strong>
-                      <span class="desc">원자력, 현대차, KODEX200, S&P500 등</span>
+                      <span class="type">주식형 / 위험자산 (7종)</span>
+                      <strong class="val">30,225,615원 <small class="text-brand">(81.1%)</small></strong>
+                      <span class="desc">원자력, 현대차, AI반도체, 조선, 방산, 2차전지 등</span>
                     </div>
                   </div>
                   <div class="legend-card">
                     <span class="dot bond"></span>
                     <div class="meta">
-                      <span class="type">채권 · 혼합 · TDF (7종)</span>
-                      <strong class="val">15,381,000원 <small class="text-success">(37.0%)</small></strong>
-                      <span class="desc">신한 2045 TDF, 종합채권, 미국배당 등</span>
+                      <span class="type">채권 · 혼합 · TDF (3종)</span>
+                      <strong class="val">7,024,510원 <small class="text-success">(18.9%)</small></strong>
+                      <span class="desc">삼성전자채권혼합, 교보TDF2040, IBK플레인바닐라</span>
                     </div>
                   </div>
                   <div class="legend-card">
                     <span class="dot deposit"></span>
                     <div class="meta">
-                      <span class="type">원리금 보장 예금 (2종)</span>
-                      <strong class="val">1,965,861원 <small class="text-warning">(4.7%)</small></strong>
-                      <span class="desc">OK저축은행(103만), SBI저축은행(92만)</span>
+                      <span class="type">원리금 보장 예금 (0종)</span>
+                      <strong class="val">0원 <small class="text-muted">(0.0%)</small></strong>
+                      <span class="desc">보유 정기예금 없음 (2026.12.04 기준)</span>
                     </div>
                   </div>
                 </div>
@@ -444,56 +443,52 @@
             </div>
 
             <!-- =============================================================
-                 [보유상품 정밀 분석 섹션 3: 15종 종목별 손익 기여도 인포그래픽]
+                 [보유상품 정밀 분석 섹션 3: 10종 종목별 손익 기여도 인포그래픽]
                  ============================================================= -->
             <div class="dashboard-panel mb-4">
               <div class="panel-header-compact">
                 <div class="d-flex align-items-center gap-2">
                   <i class="fa-solid fa-arrow-trend-up text-brand"></i>
-                  <h3 class="panel-sub-title">15종 종목별 손익 기여도 및 양극화 진단</h3>
+                  <h3 class="panel-sub-title">10종 종목별 손익 기여도 및 양극화 진단</h3>
                 </div>
-                <span class="text-muted font-12">최대 수익: <strong>원자력(+178만)</strong> / 최대 손실: <strong>현대차(-284만)</strong></span>
+                <span class="text-muted font-12">최대 수익: <strong>원자력(+228만)</strong> / 최대 손실: <strong>현대차(-270만)</strong></span>
               </div>
               <div class="profit-contribution-strip mt-3">
                 <div class="strip-header d-flex justify-content-between mb-2">
-                  <span class="badge-profit-sum"><i class="fa-solid fa-plus text-positive me-1"></i>수익 종목 10종 누적 이익: <strong>+3,494,649원</strong></span>
-                  <span class="badge-loss-sum"><i class="fa-solid fa-minus text-negative me-1"></i>손실 종목 5종 누적 손실: <strong>-5,359,645원</strong></span>
+                  <span class="badge-profit-sum"><i class="fa-solid fa-plus text-positive me-1"></i>수익 종목 4종 누적 이익: <strong>+3,335,302원</strong></span>
+                  <span class="badge-loss-sum"><i class="fa-solid fa-minus text-negative me-1"></i>손실 종목 6종 누적 손실: <strong>-4,572,608원</strong></span>
                 </div>
                 <div class="quick-performance-chips-wrap">
-                  <span class="perf-chip high-profit" title="HANARO 원자력iSelect (+23.21%)">HANARO 원자력 <strong>+23.2%</strong></span>
-                  <span class="perf-chip high-profit" title="ACE 미국나스닥100 (+19.29%)">ACE 미국나스닥100 <strong>+19.3%</strong></span>
-                  <span class="perf-chip high-profit" title="TIGER 미국S&P500 (+13.78%)">TIGER 미국S&P500 <strong>+13.8%</strong></span>
-                  <span class="perf-chip mid-profit" title="신한 2045 TDF (+5.00%)">신한 2045 TDF <strong>+5.0%</strong></span>
-                  <span class="perf-chip mid-profit" title="KODEX 200 (+4.80%)">KODEX 200 <strong>+4.8%</strong></span>
-                  <span class="perf-chip mid-profit" title="TIGER 미국배당다우존스 (+4.00%)">TIGER 미국배당 <strong>+4.0%</strong></span>
-                  <span class="perf-chip safe-profit" title="OK저축은행 (+3.80%)">OK저축은행 <strong>+3.8%</strong></span>
-                  <span class="perf-chip safe-profit" title="SBI저축은행 (+3.74%)">SBI저축은행 <strong>+3.7%</strong></span>
-                  <span class="perf-chip safe-profit" title="신한마음편한 (+3.17%)">신한마음편한 <strong>+3.2%</strong></span>
-                  <span class="perf-chip safe-profit" title="KODEX 종합채권 (+1.80%)">KODEX 종합채권 <strong>+1.8%</strong></span>
-                  <span class="perf-chip low-loss" title="ACE 글로벌반도체TOP4 (-1.67%)">ACE 글로벌반도체 <strong>-1.7%</strong></span>
-                  <span class="perf-chip low-loss" title="KBSTAR 미국채10년선물 (-3.50%)">KBSTAR 미국채 <strong>-3.5%</strong></span>
-                  <span class="perf-chip high-loss" title="TIGER 200 중공업 (-25.32%)">TIGER 중공업 <strong>-25.3%</strong></span>
-                  <span class="perf-chip critical-loss" title="TIGER 현대차그룹플러스 (-36.68%)">TIGER 현대차 <strong>-36.7%</strong></span>
+                  <span class="perf-chip high-profit" title="HANARO 원자력iSelect (+29.60%)">HANARO 원자력 <strong>+29.6%</strong></span>
+                  <span class="perf-chip high-profit" title="SOL 금융지주플러스고배당 (+22.57%)">SOL 금융지주 <strong>+22.6%</strong></span>
+                  <span class="perf-chip mid-profit" title="KODEX 삼성전자채권혼합 (+13.73%)">KODEX 삼성전자혼합 <strong>+13.7%</strong></span>
+                  <span class="perf-chip mid-profit" title="TIGER 2차전지TOP10 (+12.03%)">TIGER 2차전지 <strong>+12.0%</strong></span>
+                  <span class="perf-chip low-loss" title="교보평생든든적격TDF2040 (-0.21%)">교보 TDF2040 <strong>-0.2%</strong></span>
+                  <span class="perf-chip low-loss" title="IBK플레인바닐라EMP (-1.26%)">IBK 플레인바닐라 <strong>-1.3%</strong></span>
+                  <span class="perf-chip low-loss" title="SOL AI반도체TOP2플러스 (-7.05%)">SOL AI반도체 <strong>-7.1%</strong></span>
+                  <span class="perf-chip high-loss" title="PLUS K방산 (-11.76%)">PLUS K방산 <strong>-11.8%</strong></span>
+                  <span class="perf-chip high-loss" title="SOL 조선TOP3플러스 (-24.14%)">SOL 조선TOP3 <strong>-24.1%</strong></span>
+                  <span class="perf-chip critical-loss" title="TIGER 현대차그룹플러스 (-30.83%)">TIGER 현대차 <strong>-30.8%</strong></span>
                 </div>
               </div>
             </div>
 
             <!-- =============================================================
-                 [보유상품 정밀 분석 섹션 4: 인터랙티브 툴바 & 15종 전 종목 상세 워크스테이션]
+                 [보유상품 정밀 분석 섹션 4: 인터랙티브 툴바 & 10종 전 종목 상세 워크스테이션]
                  ============================================================= -->
             <div class="dashboard-panel mb-4">
               <!-- 컨트롤 툴바: 실시간 검색 & 정렬 & 필터 탭 -->
               <div class="detailed-toolbar mb-3">
                 <div class="toolbar-left d-flex align-items-center gap-3">
                   <div class="filter-chips-nav">
-                    <button class="chip-filter active" data-holdings-filter="all">전체 15종</button>
-                    <button class="chip-filter" data-holdings-filter="risk">주식형(6)</button>
-                    <button class="chip-filter" data-holdings-filter="safe">채권/혼합(7)</button>
-                    <button class="chip-filter" data-holdings-filter="deposit">원리금보장(2)</button>
-                    <button class="chip-filter" data-holdings-filter="profit">수익 종목(10)</button>
-                    <button class="chip-filter" data-holdings-filter="loss">손실 종목(5)</button>
+                    <button class="chip-filter active" data-holdings-filter="all">전체 10종</button>
+                    <button class="chip-filter" data-holdings-filter="risk">주식형(7)</button>
+                    <button class="chip-filter" data-holdings-filter="safe">채권/혼합(3)</button>
+                    <button class="chip-filter" data-holdings-filter="deposit">원리금보장(0)</button>
+                    <button class="chip-filter" data-holdings-filter="profit">수익 종목(4)</button>
+                    <button class="chip-filter" data-holdings-filter="loss">손실 종목(6)</button>
                   </div>
-                  <span class="toolbar-count">총 <strong id="holdingsVisibleCount">15</strong>개 상품</span>
+                  <span class="toolbar-count">총 <strong id="holdingsVisibleCount">10</strong>개 상품</span>
                 </div>
                 <div class="toolbar-right d-flex align-items-center gap-2">
                   <div class="holdings-search-input-wrap">
@@ -1838,7 +1833,7 @@
             <div class="pane-header-box">
               <div class="title-meta">
                 <h2>수익리포트 연동 및 엑셀 데이터 관리</h2>
-                <p>`d:\92.SW\SolDC\수익리포트\report_20261028.xls` 세 번째 탭(보유 상품현황)과 완벽히 동기화되어 있습니다.</p>
+                <p>`d:\92.SW\SolDC\수익리포트\report_20261204.xls` 세 번째 탭(보유 상품현황)과 완벽히 동기화되어 있습니다.</p>
               </div>
             </div>
 
@@ -1850,24 +1845,24 @@
                 <div class="sync-info-box">
                   <div class="sync-row">
                     <span class="k">현재 연동 파일</span>
-                    <span class="v font-bold">report_20261028.xls (Page 3)</span>
+                    <span class="v font-bold">report_20261204.xls (Page 3)</span>
                   </div>
                   <div class="sync-row">
                     <span class="k">파일 경로</span>
-                    <span class="v">d:\92.SW\SolDC\수익리포트\report_20261028.xls</span>
+                    <span class="v">d:\92.SW\SolDC\수익리포트\report_20261204.xls</span>
                   </div>
                   <div class="sync-row">
                     <span class="k">데이터 추출 건수</span>
-                    <span class="v text-brand font-bold">총 15개 실제 보유 상품 완벽 동기화</span>
+                    <span class="v text-brand font-bold">총 10개 실제 보유 상품 완벽 동기화</span>
                   </div>
                   <div class="sync-row">
                     <span class="k">총 적립금 합계</span>
-                    <span class="v font-bold">41,602,931 원</span>
+                    <span class="v font-bold">37,250,125 원</span>
                   </div>
                 </div>
                 <div class="sync-action-btns">
                   <button class="btn-primary" id="btnReloadReport"><i class="fa-solid fa-arrows-rotate"></i> 엑셀 리포트 재동기화</button>
-                  <button class="btn-outline" id="btnDownloadCurrentReport"><i class="fa-solid fa-download"></i> 15종 CSV 백업</button>
+                  <button class="btn-outline" id="btnDownloadCurrentReport"><i class="fa-solid fa-download"></i> 10종 CSV 백업</button>
                 </div>
               </div>
 
@@ -1885,15 +1880,15 @@
               </div>
             </div>
 
-            <!-- [신규 화면구성] 엑셀 세 번째 시트 원본 15개 상품 인터랙티브 데이터그리드 프리뷰 -->
+            <!-- [신규 화면구성] 엑셀 세 번째 시트 원본 10개 상품 인터랙티브 데이터그리드 프리뷰 -->
             <div class="dashboard-panel mt-4">
               <div class="panel-header">
                 <div class="panel-title-wrap">
                   <h3 class="panel-title"><i class="fa-solid fa-table-list text-brand"></i> 엑셀 Page 3 원본 데이터 실시간 인터랙티브 프리뷰</h3>
-                  <span class="panel-subtitle">`report_20261028.xls` 세 번째 탭 [보유 상품현황] 실제 추출 원천 데이터 15건 실시간 정합성 검증</span>
+                  <span class="panel-subtitle">`report_20261204.xls` 세 번째 탭 [보유 상품현황] 실제 추출 원천 데이터 10건 실시간 정합성 검증</span>
                 </div>
                 <div class="panel-actions">
-                  <span class="status-pill safe"><i class="fa-solid fa-circle-check"></i> 15건 100% 매칭 완료</span>
+                  <span class="status-pill safe"><i class="fa-solid fa-circle-check"></i> 10건 100% 매칭 완료</span>
                 </div>
               </div>
               <div class="table-responsive-desktop">
