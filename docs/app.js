@@ -338,6 +338,135 @@ function parseShinhanWorkbook(workbook) {
 // ============================================================================
 // 4. 화면 렌더링
 // ============================================================================
+let donutChartInstance = null;
+let returnChartInstance = null;
+
+function renderVisualGraphics(holdings, totalEval, riskRatio) {
+  const safeRatio = Math.max(0, 100 - riskRatio);
+  const riskBar = document.getElementById("ratioBarRisk");
+  const safeBar = document.getElementById("ratioBarSafe");
+  const legendRisk = document.getElementById("legendRiskText");
+  const legendSafe = document.getElementById("legendSafeText");
+  const pill = document.getElementById("gaugeStatusPill");
+
+  if (riskBar && safeBar) {
+    riskBar.style.width = `${riskRatio.toFixed(1)}%`;
+    safeBar.style.width = `${safeRatio.toFixed(1)}%`;
+    legendRisk.textContent = `${riskRatio.toFixed(1)}%`;
+    legendSafe.textContent = `${safeRatio.toFixed(1)}%`;
+
+    if (riskRatio > 70) {
+      pill.className = "gauge-status-pill warn";
+      pill.textContent = `위험자산 ${riskRatio.toFixed(1)}% (한도 초과)`;
+    } else {
+      pill.className = "gauge-status-pill safe";
+      pill.textContent = `위험자산 ${riskRatio.toFixed(1)}% (한도 준수)`;
+    }
+  }
+
+  const centerEl = document.getElementById("donutCenterText");
+  if (centerEl) {
+    centerEl.querySelector("strong").textContent = `${formatWon(totalEval)}원`;
+  }
+
+  if (typeof Chart === "undefined") return;
+
+  // 1) 종목별 보유 비중 도넛 차트
+  const donutCanvas = document.getElementById("holdingsDonutChart");
+  if (donutCanvas) {
+    if (donutChartInstance) donutChartInstance.destroy();
+    const sortedByVal = [...holdings].sort((a, b) => b.currentVal - a.currentVal);
+    const palette = [
+      "#0046ff", "#2563eb", "#0ea5e9", "#10b981", "#f59e0b",
+      "#f97316", "#ec4899", "#8b5cf6", "#64748b", "#94a3b8"
+    ];
+
+    donutChartInstance = new Chart(donutCanvas, {
+      type: "doughnut",
+      data: {
+        labels: sortedByVal.map((h) => h.name.length > 14 ? h.name.slice(0, 14) + "…" : h.name),
+        datasets: [{
+          data: sortedByVal.map((h) => h.currentVal),
+          backgroundColor: sortedByVal.map((_, idx) => palette[idx % palette.length]),
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "62%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              boxWidth: 10,
+              padding: 10,
+              font: { size: 11 }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const val = ctx.parsed || 0;
+                const pct = totalEval > 0 ? ((val / totalEval) * 100).toFixed(1) : "0.0";
+                return ` ${formatWon(val)}원 (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // 2) 종목별 수익률 비교 가로 막대 차트
+  const barCanvas = document.getElementById("holdingsReturnChart");
+  if (barCanvas) {
+    if (returnChartInstance) returnChartInstance.destroy();
+    const sortedByRet = [...holdings].sort((a, b) => b.returnRate - a.returnRate);
+
+    returnChartInstance = new Chart(barCanvas, {
+      type: "bar",
+      data: {
+        labels: sortedByRet.map((h) => h.name.length > 13 ? h.name.slice(0, 13) + "…" : h.name),
+        datasets: [{
+          label: "수익률 (%)",
+          data: sortedByRet.map((h) => Number(h.returnRate.toFixed(2))),
+          backgroundColor: sortedByRet.map((h) => h.returnRate >= 0 ? "#dc2626" : "#2563eb"),
+          borderRadius: 5,
+          barThickness: 14
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` 수익률: ${ctx.parsed.x >= 0 ? "+" : ""}${ctx.parsed.x}%`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: "#f1f5f9" },
+            ticks: {
+              callback: (v) => `${v}%`,
+              font: { size: 11 }
+            }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { font: { size: 11 } }
+          }
+        }
+      }
+    });
+  }
+}
+
 function renderAll() {
   const holdings = appState.holdings;
   const totalPrincipal = holdings.reduce((s, i) => s + i.principal, 0);
@@ -378,6 +507,7 @@ function renderAll() {
     riskStatusEl.className = "kpi-desc text-safe";
   }
 
+  renderVisualGraphics(holdings, totalEval, riskRatio);
   renderHoldings(holdings, totalEval);
   renderAlternatives(holdings, riskRatio, totalEval);
 }
@@ -417,7 +547,14 @@ function renderHoldings(holdings, totalEval) {
               <strong>${sign}${formatWon(item.profit)}원</strong><br>
               <small>(${sign}${item.returnRate.toFixed(2)}%)</small>
             </td>
-            <td class="num">${weight}%</td>
+            <td class="num">
+              <div class="mini-weight-wrap">
+                <strong>${weight}%</strong>
+                <div class="mini-weight-track">
+                  <div class="mini-weight-fill ${item.type === "safe" ? "safe" : ""}" style="width: ${Math.min(100, Number(weight) * 2.5)}%;"></div>
+                </div>
+              </div>
+            </td>
             <td><span class="outlook-badge ${outlook.grade}">${outlook.badge}</span></td>
             <td class="outlook-text">${outlook.detail}</td>
           </tr>

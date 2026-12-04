@@ -701,4 +701,220 @@ body {
   .alt-grid {
     grid-template-columns: 1fr;
   }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-canvas-wrap.donut-wrap {
+    height: 240px;
+  }
+
+  .chart-canvas-wrap.bar-wrap {
+    height: 290px;
+  }
+}
+
+/* ==========================================================================
+   보유종목 그래픽 시각화 (게이지 바 · 2대 차트 · 미니 비중 바)
+   ========================================================================== */
+.visual-gauge-card {
+  margin-bottom: 16px;
+}
+
+.gauge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.gauge-head h3 {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.gauge-status-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.gauge-status-pill.safe {
+  background: var(--safe-bg);
+  color: var(--safe);
+}
+
+.gauge-status-pill.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.ratio-bar-track {
+  position: relative;
+  height: 18px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  display: flex;
+  overflow: visible;
+}
+
+.ratio-bar-risk {
+  background: linear-gradient(90deg, #f43f5e, #e11d48);
+  height: 100%;
+  border-radius: 999px 0 0 999px;
+  transition: width 0.35s ease;
+}
+
+.ratio-bar-safe {
+  background: linear-gradient(90deg, #10b981, #059669);
+  height: 100%;
+  border-radius: 0 999px 999px 0;
+  transition: width 0.35s ease;
+}
+
+.ratio-limit-line {
+  position: absolute;
+  left: 70%;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  background: #0f172a;
+  z-index: 2;
+}
+
+.limit-tag {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.ratio-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--text-sub);
+  flex-wrap: wrap;
+}
+
+.ratio-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.ratio-legend .dot.risk { background: #e11d48; }
+.ratio-legend .dot.safe { background: #059669; }
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chart-head h4 {
+  font-size: 15.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chart-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.chart-canvas-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.chart-canvas-wrap.donut-wrap {
+  height: 270px;
+}
+
+.chart-canvas-wrap.bar-wrap {
+  height: 270px;
+}
+
+.donut-center {
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-center span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.donut-center strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 테이블·카드 내 미니 비중 바 */
+.mini-weight-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.mini-weight-track {
+  width: 64px;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mini-weight-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+.mini-weight-fill.safe {
+  background: var(--safe);
+}
+
+@media (max-width: 768px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .donut-center {
+    top: 40%;
+  }
 }
