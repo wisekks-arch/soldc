@@ -536,6 +536,300 @@ function renderAll() {
   renderHistoryList();
 }
 
+// ============================================================================
+// 4-1. 보유종목 상세 구성(운용 주식종류 및 비중) 데이터 & 모달
+// ============================================================================
+function getHoldingComposition(item) {
+  const n = item.name;
+
+  if (n.includes("원자력")) {
+    return {
+      issuer: "NH-Amundi자산운용",
+      productType: "국내 원자력 테마 ETF (주식형)",
+      equityRatio: 100,
+      bondRatio: 0,
+      components: [
+        { name: "두산에너빌리티", role: "원전 주기계 · SMR", weight: 24.5 },
+        { name: "HD현대일렉트릭", role: "전력기기 · 변압기", weight: 18.2 },
+        { name: "한국전력", role: "원전 운영 · 전력공급", weight: 16.4 },
+        { name: "현대건설", role: "원전 시공 · EPC", weight: 12.8 },
+        { name: "한전기술", role: "원전 설계 · 엔지니어링", weight: 10.5 },
+        { name: "효성중공업 외 원전 밸류체인", role: "송배전 · 기자재", weight: 17.6 }
+      ]
+    };
+  }
+  if (n.includes("현대차")) {
+    return {
+      issuer: "미래에셋자산운용",
+      productType: "국내 자동차 그룹주 ETF (주식형)",
+      equityRatio: 100,
+      bondRatio: 0,
+      components: [
+        { name: "현대차", role: "완성차 · 전기차", weight: 26.8 },
+        { name: "기아", role: "완성차 · RV/EV", weight: 24.5 },
+        { name: "현대모비스", role: "핵심 부품 · 전동화", weight: 18.2 },
+        { name: "현대로템", role: "방산 · 철도", weight: 11.4 },
+        { name: "현대글로비스", role: "물류 · 해운", weight: 9.6 },
+        { name: "현대제철 · 현대오토에버 외", role: "소재 · SW", weight: 9.5 }
+      ]
+    };
+  }
+  if (n.includes("AI반도체") || n.includes("반도체")) {
+    return {
+      issuer: "신한자산운용",
+      productType: "국내 AI 반도체 집중형 ETF (주식형)",
+      equityRatio: 100,
+      bondRatio: 0,
+      components: [
+        { name: "SK하이닉스", role: "HBM · AI 메모리", weight: 34.2 },
+        { name: "삼성전자", role: "메모리 · 파운드리", weight: 31.8 },
+        { name: "한미반도체", role: "TC본더 후공정 장비", weight: 12.5 },
+        { name: "리노공업", role: "반도체 테스트 소켓", weight: 7.8 },
+        { name: "이오테크닉스 외 소부장", role: "레이저 · 전공정", weight: 13.7 }
+      ]
+    };
+  }
+  if (n.includes("삼성전자채권혼합")) {
+    return {
+      issuer: "삼성자산운용",
+      productType: "채권혼합형 ETF (퇴직연금 안전자산)",
+      equityRatio: 30,
+      bondRatio: 70,
+      components: [
+        { name: "국고채 · 통안채 · AAA 우량채", role: "안정 이자수익", weight: 70.0 },
+        { name: "삼성전자", role: "국내 대표 반도체 주식", weight: 30.0 }
+      ]
+    };
+  }
+  if (n.includes("조선")) {
+    return {
+      issuer: "신한자산운용",
+      productType: "국내 조선 빅3 집중 ETF (주식형)",
+      equityRatio: 100,
+      bondRatio: 0,
+      components: [
+        { name: "HD한국조선해양", role: "조선 지주 · LNG선", weight: 27.5 },
+        { name: "한화오션", role: "특수선 · 상선", weight: 25.4 },
+        { name: "삼성중공업", role: "FLNG · LNG운반선", weight: 23.8 },
+        { name: "HD현대중공업", role: "선박 엔진 · 대형선", weight: 13.1 },
+        { name: "HD현대미포 외 조선 기자재", role: "중형선 · 보냉재", weight: 10.2 }
+      ]
+    };
+  }
+  if (n.includes("방산")) {
+    return {
+      issuer: "한화자산운용",
+      productType: "국내 K-방산 테마 ETF (주식형)",
+      equityRatio: 100,
+      bondRatio: 0,
+      components: [
+        { name: "한화에어로스페이스", role: "자주포 · 항공엔진", weight: 26.2 },
+        { name: "현대로템", role: "K2 전차 수출", weight: 21.5 },
+        { name: "LIG넥스원", role: "유도무기 · 방공망", weight: 19.8 },
+        { name: "한국항공우주(KAI)", role: "FA-50 · 항공기", weight: 17.4 },
+        { name: "한화시스템 외 방산전자", role: "레이더 · 위성", weight: 15.1 }
+      ]
+    };
+  }
+  if (n.includes("2차전지")) {
+    return {
+      issuer: "미래에셋자산운용",
+      productType: "국내 2차전지 상위 10종목 ETF (주식형)",
+      equityRatio: 100,
+      bondRatio: 0,
+      components: [
+        { name: "LG에너지솔루션", role: "배터리 셀 글로벌 탑티어", weight: 24.8 },
+        { name: "POSCO홀딩스", role: "리튬 · 양극재 밸류체인", weight: 18.5 },
+        { name: "삼성SDI", role: "각형 · 전고체 배터리", weight: 16.2 },
+        { name: "에코프로비엠", role: "하이니켈 양극재", weight: 14.1 },
+        { name: "엘앤에프 외 소재주", role: "양극재 · 분리막", weight: 26.4 }
+      ]
+    };
+  }
+  if (n.includes("금융지주") || n.includes("고배당")) {
+    return {
+      issuer: "신한자산운용",
+      productType: "국내 금융지주 고배당 ETF (주식형)",
+      equityRatio: 100,
+      bondRatio: 0,
+      components: [
+        { name: "KB금융", role: "리딩 금융 · 자사주 소각", weight: 24.2 },
+        { name: "신한지주", role: "밸류업 · 분기배당", weight: 22.6 },
+        { name: "하나금융지주", role: "고배당 · 기업금융", weight: 20.4 },
+        { name: "우리금융지주", role: "높은 배당수익률", weight: 16.8 },
+        { name: "메리츠금융지주 외", role: "주주환원 선도", weight: 16.0 }
+      ]
+    };
+  }
+  if (n.includes("TDF")) {
+    return {
+      issuer: n.includes("교보") ? "교보악사자산운용" : "자산운용사",
+      productType: "적격 TDF 생애주기 펀드 (안전자산)",
+      equityRatio: 55,
+      bondRatio: 45,
+      components: [
+        { name: "미국 · 글로벌 선진국 주식 ETF", role: "장기 자본성장", weight: 42.0 },
+        { name: "국내외 우량 국공채 · 회사채", role: "변동성 방어", weight: 45.0 },
+        { name: "신흥국 주식 · 인컴 자산", role: "분산 투자", weight: 13.0 }
+      ]
+    };
+  }
+  if (n.includes("플레인바닐라") || n.includes("EMP")) {
+    return {
+      issuer: "IBK자산운용",
+      productType: "글로벌 EMP 혼합-재간접형 펀드 (안전자산)",
+      equityRatio: 40,
+      bondRatio: 60,
+      components: [
+        { name: "글로벌 채권 · 단기채 ETF", role: "안정 이자수익", weight: 52.0 },
+        { name: "미국 · 선진국 배당/성장 ETF", role: "주식 분산", weight: 38.0 },
+        { name: "대체자산 · 현금성 자산", role: "유동성 완충", weight: 10.0 }
+      ]
+    };
+  }
+  if (n.includes("정기예금") || n.includes("원리금")) {
+    return {
+      issuer: n.includes("OK") ? "OK저축은행" : (n.includes("다올") ? "다올저축은행" : "금융기관"),
+      productType: "원리금보장 퇴직연금 정기예금 (12개월)",
+      equityRatio: 0,
+      bondRatio: 100,
+      components: [
+        { name: "확정금리 정기예금 원금", role: "예금자보호법 적용 (원금 100% 보장)", weight: 100.0 }
+      ]
+    };
+  }
+  if (n.includes("채권혼합") || n.includes("혼합")) {
+    return {
+      issuer: n.includes("미래에셋") ? "미래에셋자산운용" : (n.includes("삼성") ? "삼성자산운용" : "신한자산운용"),
+      productType: "국내 주식·채권 혼합형 펀드 (안전자산)",
+      equityRatio: 40,
+      bondRatio: 60,
+      components: [
+        { name: "국내 국고채 · 통안채 · 우량 회사채", role: "원금 방어 · 이자", weight: 60.0 },
+        { name: "국내 대형 우량주 (KOSPI200/KRX100)", role: "주식 알파 수익", weight: 40.0 }
+      ]
+    };
+  }
+
+  // 기타 신규 업로드 종목 기본 구성
+  const isSafe = item.type === "safe";
+  return {
+    issuer: "자산운용사",
+    productType: isSafe ? "안전자산형 퇴직연금 상품" : "실적배당형 주식/테마 상품",
+    equityRatio: isSafe ? 30 : 100,
+    bondRatio: isSafe ? 70 : 0,
+    components: isSafe
+      ? [
+          { name: "국내외 우량 채권 · 단기채", role: "안정 수익", weight: 70.0 },
+          { name: "글로벌/국내 대표 주식", role: "성장 보강", weight: 30.0 }
+        ]
+      : [
+          { name: "섹터/지수 대표 대형주", role: "핵심 편입 종목", weight: 65.0 },
+          { name: "밸류체인 중소형주 · 현금성", role: "분산 편입", weight: 35.0 }
+        ]
+  };
+}
+
+function openHoldingModal(item) {
+  const modal = document.getElementById("holdingDetailModal");
+  if (!modal || !item) return;
+
+  const totalEval = appState.holdings.reduce((s, i) => s + i.currentVal, 0);
+  const portfolioWeight = totalEval > 0 ? ((item.currentVal / totalEval) * 100).toFixed(1) : "0.0";
+  const comp = getHoldingComposition(item);
+  const outlook = analyzeHoldingOutlook(item);
+  const isPos = item.profit >= 0;
+  const sign = isPos ? "+" : "";
+
+  const tagEl = document.getElementById("modalAssetTag");
+  tagEl.textContent = item.type === "safe" ? "안전자산" : "위험자산";
+  tagEl.className = `modal-kicker ${item.type}`;
+
+  document.getElementById("modalItemName").textContent = item.name;
+  document.getElementById("modalIssuerInfo").textContent =
+    `${comp.issuer} · ${comp.productType}${item.buyDate !== "-" ? ` · 신규 ${item.buyDate}` : ""}`;
+
+  document.getElementById("modalBodyContent").innerHTML = `
+    <div class="modal-metrics-grid">
+      <div class="modal-metric">
+        <span>매입원금</span>
+        <strong>${formatWon(item.principal)}원</strong>
+      </div>
+      <div class="modal-metric">
+        <span>평가금액</span>
+        <strong>${formatWon(item.currentVal)}원</strong>
+      </div>
+      <div class="modal-metric">
+        <span>평가손익 (수익률)</span>
+        <strong class="${isPos ? "text-pos" : "text-neg"}">${sign}${formatWon(item.profit)}원 (${sign}${item.returnRate.toFixed(2)}%)</strong>
+      </div>
+      <div class="modal-metric">
+        <span>포트폴리오 비중</span>
+        <strong>${portfolioWeight}%</strong>
+      </div>
+    </div>
+
+    <div>
+      <div class="modal-section-title">
+        <span>운용 자산군 비중 (주식 vs 채권·현금성)</span>
+        <span style="font-size:12px; color:#64748b;">주식 ${comp.equityRatio}% / 채권·안정 ${comp.bondRatio}%</span>
+      </div>
+      <div class="asset-mix-bar">
+        <div class="mix-equity" style="width: ${comp.equityRatio}%;"></div>
+        <div class="mix-bond" style="width: ${comp.bondRatio}%;"></div>
+      </div>
+      <div class="asset-mix-legend">
+        <span><strong style="color:#2563eb;">■</strong> 주식형 ${comp.equityRatio}%</span>
+        <span><strong style="color:#10b981;">■</strong> 채권·원리금보장 ${comp.bondRatio}%</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="modal-section-title">
+        <span>세부 편입 주식 · 자산 종류 및 비중</span>
+        <span style="font-size:11.5px; font-weight:600; color:#64748b;">주요 구성 내역</span>
+      </div>
+      <div class="comp-list">
+        ${comp.components
+          .map(
+            (c) => `
+          <div class="comp-row">
+            <div class="comp-top">
+              <div>
+                <span class="comp-name">${escapeHtml(c.name)}</span>
+                <span class="comp-role">${escapeHtml(c.role)}</span>
+              </div>
+              <span class="comp-pct">${c.weight.toFixed(1)}%</span>
+            </div>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width: ${Math.min(100, c.weight)}%;"></div>
+            </div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    </div>
+
+    <div class="modal-outlook-card">
+      <div style="margin-bottom:4px;">
+        <span class="outlook-badge ${outlook.grade}">${outlook.badge}</span>
+      </div>
+      <strong>전망 및 대응 의견:</strong> ${escapeHtml(outlook.detail)}
+    </div>
+  `;
+
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function closeHoldingModal() {
+  const modal = document.getElementById("holdingDetailModal");
+  if (!modal) return;
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+}
+
 function renderHoldings(holdings, totalEval) {
   const filtered = holdings.filter((item) => {
     if (appState.filter === "profit") return item.profit >= 0;
@@ -559,7 +853,10 @@ function renderHoldings(holdings, totalEval) {
         return `
           <tr>
             <td>
-              <span class="item-name">${escapeHtml(item.name)}</span>
+              <button type="button" class="item-name-btn" data-item-name="${escapeHtml(item.name)}">
+                <span>${escapeHtml(item.name)}</span>
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </button>
               <span class="item-meta">
                 <span class="asset-tag ${item.type}">${item.type === "safe" ? "안전자산" : "위험자산"}</span>
                 ${item.buyDate !== "-" ? `<span>신규 ${escapeHtml(item.buyDate)}</span>` : ""}
@@ -603,7 +900,10 @@ function renderHoldings(holdings, totalEval) {
           <article class="m-holding-card">
             <div class="m-card-top">
               <div>
-                <span class="item-name">${escapeHtml(item.name)}</span>
+                <button type="button" class="item-name-btn" data-item-name="${escapeHtml(item.name)}">
+                <span>${escapeHtml(item.name)}</span>
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+              </button>
                 <span class="item-meta">
                   <span class="asset-tag ${item.type}">${item.type === "safe" ? "안전자산" : "위험자산"}</span>
                   <span>비중 ${weight}%</span>
@@ -637,6 +937,14 @@ function renderHoldings(holdings, totalEval) {
       })
       .join("");
   }
+
+  // 종목명 클릭 시 상세 운용 주식·비중 모달 열기
+  document.querySelectorAll(".item-name-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = appState.holdings.find((h) => h.name === btn.dataset.itemName);
+      if (target) openHoldingModal(target);
+    });
+  });
 }
 
 function renderAlternatives(holdings, riskRatio, totalEval) {
@@ -958,4 +1266,17 @@ document.addEventListener("DOMContentLoaded", () => {
       renderAll();
     });
   }
+
+  // 상세 모달 닫기 이벤트
+  const modal = document.getElementById("holdingDetailModal");
+  const btnCloseModal = document.getElementById("btnCloseModal");
+  if (btnCloseModal) btnCloseModal.addEventListener("click", closeHoldingModal);
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeHoldingModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeHoldingModal();
+  });
 });

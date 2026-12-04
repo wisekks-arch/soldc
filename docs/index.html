@@ -215,6 +215,26 @@
     </footer>
   </div>
 
+  <!-- 보유종목 상세 운용 주식·비중 모달 -->
+  <div class="modal-overlay" id="holdingDetailModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker" id="modalAssetTag">위험자산</span>
+          <h3 class="modal-title" id="modalItemName">종목명</h3>
+          <p class="modal-sub" id="modalIssuerInfo">운용사 · 상품유형</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCloseModal" aria-label="닫기">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body" id="modalBodyContent">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
