@@ -54,6 +54,20 @@
           <i class="fa-regular fa-file-excel"></i>
           <span>여기에 신한은행 퇴직연금 엑셀 파일을 끌어다 놓으세요 (<code>report_*.xls</code> · <code>실적배당형상품별수익률_*.xls</code> 자동 인식)</span>
         </div>
+
+        <!-- 업로드 히스토리 (시점 전환 타임라인) -->
+        <div class="history-section">
+          <div class="history-head">
+            <span class="history-title">
+              <i class="fa-solid fa-clock-rotate-left text-primary"></i>
+              리포트 히스토리 <small id="historyCountBadge">(0건)</small>
+            </span>
+            <button type="button" class="btn-text-sm" id="btnClearHistory" title="기본 히스토리만 남기고 초기화">
+              <i class="fa-solid fa-broom"></i> 이력 초기화
+            </button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
       </section>
 
       <!-- 2. 핵심 요약 KPI (PC 4열 / 모바일 2x2) -->

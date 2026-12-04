@@ -22,10 +22,33 @@ const DEFAULT_HOLDINGS = [
   { name: "TIGER 현대차그룹플러스", principal: 8745375, currentVal: 6049600, buyDate: "2026.05.18", type: "risk" }
 ];
 
+// 2026.10.28 기준 리포트 샘플 데이터 (report_20261028.xls Page 3 상위 15종)
+const HOLDINGS_20261028 = [
+  { name: "HANARO 원자력iSelect", principal: 7690945, currentVal: 9476070, buyDate: "2025.06.05", type: "risk" },
+  { name: "TIGER 현대차그룹플러스", principal: 7761645, currentVal: 4915000, buyDate: "2026.05.18", type: "risk" },
+  { name: "KODEX 삼성전자채권혼합", principal: 3504110, currentVal: 4244340, buyDate: "2026.01.02", type: "safe" },
+  { name: "SOL 조선TOP3플러스", principal: 4635145, currentVal: 3463200, buyDate: "2025.06.09", type: "risk" },
+  { name: "SOL AI반도체TOP2플러스", principal: 3968395, currentVal: 3457350, buyDate: "2026.05.18", type: "risk" },
+  { name: "미래에셋퇴직플랜KRX100인덱스안정형40[채권혼합]", principal: 2462641, currentVal: 2878340, buyDate: "2026.01.02", type: "safe" },
+  { name: "신한퇴직연금가치40[채권혼합]", principal: 2196451, currentVal: 2495689, buyDate: "2026.01.02", type: "safe" },
+  { name: "PLUS K방산", principal: 2177017, currentVal: 1806250, buyDate: "2025.05.28", type: "risk" },
+  { name: "삼성퇴직연금KOSPI200채권혼합", principal: 1477587, currentVal: 1750776, buyDate: "2026.01.02", type: "safe" },
+  { name: "신한스노우볼인컴[채권혼합]", principal: 1231320, currentVal: 1448835, buyDate: "2026.01.02", type: "safe" },
+  { name: "신한삼성전자알파[채권혼합]", principal: 1182068, currentVal: 1407566, buyDate: "2026.01.02", type: "safe" },
+  { name: "교보평생든든적격TDF2040[주식혼합]", principal: 1137600, currentVal: 1183833, buyDate: "2026.01.07", type: "safe" },
+  { name: "OK저축은행 퇴직연금정기예금 (DC) 12월", principal: 1137600, currentVal: 1164707, buyDate: "2026.01.05", type: "safe" },
+  { name: "SOL 금융지주플러스고배당", principal: 933003, currentVal: 1134000, buyDate: "2025.07.04", type: "risk" },
+  { name: "다올저축은행 퇴직연금정기예금 (DC) 12월", principal: 758400, currentVal: 776975, buyDate: "2026.01.05", type: "safe" }
+];
+
+const HISTORY_STORAGE_KEY = "shinhan_pension_history_v1";
+
 const appState = {
   fileName: "report_20261204.xls",
   holdings: [],
-  filter: "all"
+  filter: "all",
+  history: [],
+  activeHistoryId: "hist_20261204"
 };
 
 function formatWon(num) {
@@ -510,6 +533,7 @@ function renderAll() {
   renderVisualGraphics(holdings, totalEval, riskRatio);
   renderHoldings(holdings, totalEval);
   renderAlternatives(holdings, riskRatio, totalEval);
+  renderHistoryList();
 }
 
 function renderHoldings(holdings, totalEval) {
@@ -681,7 +705,139 @@ function renderAlternatives(holdings, riskRatio, totalEval) {
 }
 
 // ============================================================================
-// 5. 이벤트 바인딩 및 초기화
+// 5. 히스토리 저장 · 불러오기 · 시점 전환 엔진
+// ============================================================================
+function extractDateLabel(fileName) {
+  const m = String(fileName || "").match(/(20\d{2})(\d{2})(\d{2})/);
+  if (m) return `${m[1]}.${m[2]}.${m[3]}`;
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+}
+
+function buildHistoryEntry(id, fileName, holdings, dateLabel) {
+  const norm = normalizeHoldings(holdings);
+  const totalPrincipal = norm.reduce((s, i) => s + i.principal, 0);
+  const totalEval = norm.reduce((s, i) => s + i.currentVal, 0);
+  const returnRate = totalPrincipal > 0 ? ((totalEval - totalPrincipal) / totalPrincipal) * 100 : 0;
+  return {
+    id,
+    fileName,
+    dateLabel: dateLabel || extractDateLabel(fileName),
+    totalPrincipal,
+    totalEval,
+    returnRate,
+    count: norm.length,
+    holdings: norm
+  };
+}
+
+function getDefaultHistory() {
+  return [
+    buildHistoryEntry("hist_20261204", "report_20261204.xls", DEFAULT_HOLDINGS, "2026.12.04"),
+    buildHistoryEntry("hist_20261028", "report_20261028.xls", HOLDINGS_20261028, "2026.10.28")
+  ];
+}
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) {
+    // localStorage 접근 불가 시 기본값 사용
+  }
+  return getDefaultHistory();
+}
+
+function saveHistory() {
+  try {
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(appState.history));
+  } catch (e) {
+    // 저장 용량 초과 등 무시
+  }
+}
+
+function addHistorySnapshot(fileName, holdings) {
+  const id = `hist_${Date.now()}`;
+  const entry = buildHistoryEntry(id, fileName, holdings);
+  // 같은 파일명이 이미 있으면 기존 항목을 교체하고 최상단으로 이동
+  appState.history = [entry, ...appState.history.filter((h) => h.fileName !== fileName)].slice(0, 20);
+  appState.activeHistoryId = entry.id;
+  saveHistory();
+}
+
+function selectHistory(id) {
+  const target = appState.history.find((h) => h.id === id);
+  if (!target) return;
+  appState.activeHistoryId = target.id;
+  appState.fileName = target.fileName;
+  appState.holdings = normalizeHoldings(target.holdings);
+  renderAll();
+}
+
+function deleteHistory(id) {
+  if (appState.history.length <= 1) {
+    alert("최소 1개의 리포트 히스토리는 유지되어야 합니다.");
+    return;
+  }
+  appState.history = appState.history.filter((h) => h.id !== id);
+  if (appState.activeHistoryId === id) {
+    const first = appState.history[0];
+    appState.activeHistoryId = first.id;
+    appState.fileName = first.fileName;
+    appState.holdings = normalizeHoldings(first.holdings);
+  }
+  saveHistory();
+  renderAll();
+}
+
+function renderHistoryList() {
+  const listEl = document.getElementById("historyList");
+  const countEl = document.getElementById("historyCountBadge");
+  if (!listEl) return;
+
+  if (countEl) countEl.textContent = `(${appState.history.length}건)`;
+
+  listEl.innerHTML = appState.history
+    .map((h) => {
+      const isActive = h.id === appState.activeHistoryId;
+      const isPos = h.returnRate >= 0;
+      const sign = isPos ? "+" : "";
+      return `
+        <div class="history-item ${isActive ? "active" : ""}" data-history-id="${escapeHtml(h.id)}">
+          <div class="history-item-top">
+            <span class="history-fname" title="${escapeHtml(h.fileName)}">${escapeHtml(h.fileName)}</span>
+            <button type="button" class="history-del-btn" data-delete-id="${escapeHtml(h.id)}" title="이력 삭제">&times;</button>
+          </div>
+          <div class="history-meta">
+            <span>${escapeHtml(h.dateLabel)}</span>
+            <span>${h.count}종</span>
+          </div>
+          <div class="history-vals">
+            <span class="history-eval">${formatWon(h.totalEval)}원</span>
+            <span class="history-ret ${isPos ? "text-pos" : "text-neg"}">${sign}${h.returnRate.toFixed(2)}%</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  listEl.querySelectorAll(".history-item").forEach((el) => {
+    el.addEventListener("click", () => selectHistory(el.dataset.historyId));
+  });
+  listEl.querySelectorAll(".history-del-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteHistory(btn.dataset.deleteId);
+    });
+  });
+}
+
+// ============================================================================
+// 6. 이벤트 바인딩 및 초기화
 // ============================================================================
 function handleExcelFile(file) {
   if (!file) return;
@@ -702,8 +858,10 @@ function handleExcelFile(file) {
         return;
       }
 
+      const normalized = normalizeHoldings(extracted);
       appState.fileName = file.name;
-      appState.holdings = normalizeHoldings(extracted);
+      appState.holdings = normalized;
+      addHistorySnapshot(file.name, normalized);
       renderAll();
     } catch (err) {
       alert("엑셀 파일을 읽는 중 오류가 발생했습니다: " + err.message);
@@ -713,9 +871,14 @@ function handleExcelFile(file) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // 초기 데이터 로드
-  appState.holdings = normalizeHoldings(DEFAULT_HOLDINGS);
+  // 히스토리 및 초기 데이터 로드
+  appState.history = loadHistory();
+  const initial = appState.history[0];
+  appState.activeHistoryId = initial.id;
+  appState.fileName = initial.fileName;
+  appState.holdings = normalizeHoldings(initial.holdings);
   renderAll();
+  renderHistoryList();
 
   // 탭 전환
   document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -770,10 +933,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 기본값 복원
+  // 기본값 복원 (최신 기본 리포트 선택)
   document.getElementById("btnResetSample").addEventListener("click", () => {
-    appState.fileName = "report_20261204.xls";
-    appState.holdings = normalizeHoldings(DEFAULT_HOLDINGS);
-    renderAll();
+    const def = appState.history.find((h) => h.id === "hist_20261204");
+    if (def) {
+      selectHistory(def.id);
+    } else {
+      appState.fileName = "report_20261204.xls";
+      appState.holdings = normalizeHoldings(DEFAULT_HOLDINGS);
+      renderAll();
+    }
   });
+
+  // 히스토리 초기화
+  const btnClear = document.getElementById("btnClearHistory");
+  if (btnClear) {
+    btnClear.addEventListener("click", () => {
+      if (!confirm("업로드한 히스토리를 모두 지우고 기본 리포트(2건)만 남길까요?")) return;
+      appState.history = getDefaultHistory();
+      appState.activeHistoryId = appState.history[0].id;
+      appState.fileName = appState.history[0].fileName;
+      appState.holdings = normalizeHoldings(appState.history[0].holdings);
+      saveHistory();
+      renderAll();
+    });
+  }
 });
